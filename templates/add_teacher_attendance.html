@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Add Teacher Attendance{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Mark Teacher Attendance</h2>
+  <form method="POST" action="{{ url_for('add_teacher_attendance') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label>Teacher</label>
+      <select name="teacher_id" class="form-select" required>
+        {% for t in teachers %}
+        <option value="{{ t.id }}">{{ t.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mb-3">
+      <label>Date</label>
+      <input type="date" name="date" value="{{ today }}" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label>Status</label>
+      <select name="status" class="form-select">
+        <option value="Present">Present</option>
+        <option value="Absent">Absent</option>
+        <option value="Leave">Leave</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-success">Save</button>
+    <a href="{{ url_for('teacher_attendance') }}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Add Stock{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Add Stock</h3>
+    <form method="POST" id="addStockForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- Select Product -->
+        <div class="mb-3">
+            <label for="product_id" class="form-label">Select Product</label>
+            <select name="product_id" id="product_id" class="form-select" required>
+                <option value="">-- Select --</option>
+                {% for p in products %}
+                    <option value="{{ p['id'] }}"
+                            data-unit="{{ p['unit'] or 'pcs' }}"
+                            data-stock="{{ p['stock']|default(0) }}">
+                        {{ p['name'] }}{% if p['company'] %} ({{ p['company'] }}){% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+            <div class="form-text mt-1">
+                <span id="current-stock">Current stock: —</span>
+            </div>
+        </div>
+
+        <!-- Quantity -->
+        <div class="mb-3">
+            <label for="quantity" class="form-label">Quantity</label>
+            <div class="d-flex gap-2">
+                <input type="number" name="quantity" id="quantity" class="form-control" min="1" value="1" required>
+                <select name="unit" id="unit" class="form-select">
+                    <option value="pcs">pcs</option>
+                    <option value="dozens">dozens</option>
+                    <option value="pack">pack</option>
+                </select>
+            </div>
+            <small class="form-text text-muted" id="qty-display">Adding: 1 pcs</small>
+        </div>
+
+        <!-- Percentage -->
+        <div class="mb-3">
+            <label for="percentage" class="form-label">Company Profit % (optional)</label>
+            <input type="number" step="0.01" min="0" name="percentage" id="percentage" class="form-control" placeholder="e.g. 12.5">
+            <small class="form-text text-muted">Enter the profit percentage from company (for reference only).</small>
+        </div>
+
+        <!-- Reason -->
+        <div class="mb-3">
+            <label for="reason" class="form-label">Reason</label>
+            <input type="text" name="reason" id="reason" class="form-control" value="Manual Stock Adjustment">
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success" id="submitBtn" disabled>Add Stock</button>
+            <a href="{{ url_for('stock_balance') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+const quantityInput = document.getElementById('quantity');
+const unitSelect = document.getElementById('unit');
+const productSelect = document.getElementById('product_id');
+const qtyDisplay = document.getElementById('qty-display');
+const currentStockSpan = document.getElementById('current-stock');
+const submitBtn = document.getElementById('submitBtn');
+const form = document.getElementById('addStockForm');
+
+function updateQuantityDisplay() {
+    let qty = parseInt(quantityInput.value) || 0;
+    const unit = unitSelect.value;
+    let text = qty;
+
+    if (unit === 'dozens') text += " dozens (×12 pcs)";
+    else if (unit === 'pack') text += " pack";
+    else text += " pcs";
+
+    qtyDisplay.textContent = `Adding: ${text}`;
+}
+
+function updateCurrentStock() {
+    const opt = productSelect.selectedOptions[0];
+    if (!opt || !opt.value) {
+        currentStockSpan.textContent = "Current stock: —";
+        submitBtn.disabled = true;
+        return;
+    }
+    const stock = parseInt(opt.dataset.stock || 0);
+    const defaultUnit = opt.dataset.unit || 'pcs';
+    // show current stock and set default unit
+    currentStockSpan.textContent = `Current stock: ${stock} ${defaultUnit}`;
+    unitSelect.value = defaultUnit;
+    submitBtn.disabled = false;
+    updateQuantityDisplay();
+}
+
+// Prevent submit when quantity invalid or no product
+form.addEventListener('submit', (e) => {
+    const opt = productSelect.selectedOptions[0];
+    const qty = parseInt(quantityInput.value) || 0;
+    if (!opt || !opt.value) {
+        e.preventDefault();
+        alert("Please select a product.");
+        return;
+    }
+    if (qty < 1) {
+        e.preventDefault();
+        alert("Quantity must be at least 1.");
+        return;
+    }
+    // allow submit
+});
+
+productSelect.addEventListener('change', updateCurrentStock);
+quantityInput.addEventListener('input', updateQuantityDisplay);
+unitSelect.addEventListener('change', updateQuantityDisplay);
+
+// initialize UI state on page load
+document.addEventListener('DOMContentLoaded', () => {
+    updateCurrentStock();
+    updateQuantityDisplay();
+});
+</script>
+{% endblock %}

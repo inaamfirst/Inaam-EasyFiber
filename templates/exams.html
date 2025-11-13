@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Exams — School{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="mb-0">Exams</h3>
+    <p class="small text-muted">Create, edit and enter marks for exams.</p>
+  </div>
+  <div>
+    <a href="{{ url_for('exams_create') }}" class="btn btn-primary">+ Create Exam</a>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-sm table-bordered align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>#</th>
+        <th>Exam Name</th>
+        <th>Class</th>
+        <th>Date</th>
+        <th>Total</th>
+        <th>Passing</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in exams %}
+      <tr>
+        <td>{{ e.id }}</td>
+        <td><a href="{{ url_for('exam_detail', exam_id=e.id) }}">{{ e.name }}</a></td>
+        <td>{{ e.class_name or '—' }}</td>
+        <td>{{ e.exam_date or '—' }}</td>
+        <td>{{ e.total_marks }}</td>
+        <td>{{ e.passing_marks }}</td>
+        <td class="text-end">
+          <a href="{{ url_for('marks_entry', exam_id=e.id) }}" class="btn btn-sm btn-outline-success">Marks</a>
+          <a href="{{ url_for('exams_edit', exam_id=e.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+          <form method="post" action="{{ url_for('exams_delete', exam_id=e.id) }}" style="display:inline" onsubmit="return confirm('Delete this exam and all marks?');">
+            {{ csrf_token() }}
+            <button class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-center text-muted">No exams yet</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

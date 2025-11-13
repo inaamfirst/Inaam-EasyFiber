@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Assign Classes to Students</h2>
+  <form method="POST" action="{{ url_for('students_assign_classes') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <table class="table table-striped">
+      <thead><tr><th>#</th><th>Student</th><th>Class</th></tr></thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ s['name'] }}</td>
+          <td>
+            <select name="class_for_{{ s['id'] }}" class="form-select">
+              <option value="">-- Unassigned --</option>
+              {% for c in classes %}
+                <option value="{{ c['id'] }}" {% if s['class_id'] == c['id'] %}selected{% endif %}>{{ c['name'] }}</option>
+              {% endfor %}
+            </select>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button class="btn btn-primary" type="submit">Save assignments</button>
+    <a class="btn btn-secondary" href="{{ url_for('attendance_classes') }}">Back to Attendance</a>
+  </form>
+</div>
+{% endblock %}

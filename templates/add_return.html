@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Add Return{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Add Return</h2>
+
+    <!-- DIRECT: Customer Return (product + qty) -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <strong>Customer Return (Direct)</strong>
+        </div>
+        <div class="card-body">
+            <form method="post" id="directReturnForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="direct_return" value="1">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="customer_id" class="form-label">Customer</label>
+                        <select name="customer_id" id="customer_id" class="form-select" required>
+                            <option value="">-- Select Customer --</option>
+                            {% for c in customers %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="product_id" class="form-label">Product</label>
+                        <select name="product_id" id="product_id" class="form-select" required>
+                            <option value="">-- Select Product --</option>
+                            {% for p in products %}
+                            <option value="{{ p.id }}" data-stock="{{ p.stock }}" data-price="{{ p.price or 0 }}">
+                                {{ p.name }} {% if p.code %}({{ p.code }}){% endif %} - Stock: {{ p.stock }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="direct_qty" class="form-label">Quantity</label>
+                        <input type="number" name="direct_qty" id="direct_qty" min="1" class="form-control" required>
+                        <div class="form-text" id="stockInfo"></div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label for="direct_reason" class="form-label">Return Reason</label>
+                        <textarea name="direct_reason" id="direct_reason" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary">Submit Direct Return</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+    <!-- Show Invoice Items -->
+    {% if invoice %}
+    <div class="mb-3">
+        <p><strong>Invoice:</strong> {{ invoice.invoice_number }}</p>
+        <p><strong>Customer:</strong> {{ invoice.customer_name }}</p>
+        <p><strong>Date:</strong> {{ invoice.date }}</p>
+    </div>
+
+    <form method="post" id="invoiceReturnForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Code</th>
+                    <th>Unit</th>
+                    <th>Quantity Purchased</th>
+                    <th>Return Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Discount (%)</th>
+                    <th>Paid Unit</th>
+                    <th>Return Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.product_code }}</td>
+                    <td>{{ item.unit }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>
+                        <input type="number" name="return_qty_{{ item.id }}" min="0" max="{{ item.quantity }}" class="form-control" value="0">
+                    </td>
+                    <td>{{ "%.2f"|format(item.unit_price) }}</td>
+                    <td>{{ "%.2f"|format(item.line_discount or 0) }}</td>
+                    <td><span id="paid_unit_{{ item.id }}">{{ "%.2f"|format(item.unit_price * (1 - (item.line_discount or 0) / 100.0)) }}</span></td>
+                    <td>
+                        <span id="return_amount_{{ item.id }}">0.00</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="mb-3">
+            <label for="reason" class="form-label">Return Reason</label>
+            <textarea name="reason" id="reason" class="form-control" rows="2" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-success">Submit Return</button>
+    </form>
+    {% endif %}
+</div>
+
+<script>
+    // Update return amounts dynamically for invoice items (use paid-unit = unit_price * (1 - discount/100))
+    {% for item in items %}
+    (function() {
+        const qtyInput = document.querySelector('input[name="return_qty_{{ item.id }}"]');
+        const returnAmount = document.getElementById('return_amount_{{ item.id }}');
+        const paidUnitEl = document.getElementById('paid_unit_{{ item.id }}');
+        const unitPrice = parseFloat({{ item.unit_price or 0 }});
+        const lineDiscount = parseFloat({{ item.line_discount or 0 }});
+        const paidUnit = +(unitPrice * (1 - (lineDiscount / 100.0)));
+
+        // set paid unit text (already pre-filled, but ensure formatting)
+        if (paidUnitEl) {
+            paidUnitEl.textContent = paidUnit.toFixed(2);
+        }
+
+        if (!qtyInput) return;
+        qtyInput.addEventListener('input', function() {
+            const val = parseFloat(this.value) || 0;
+            const amount = val * paidUnit;
+            returnAmount.textContent = amount.toFixed(2);
+        });
+    })();
+    {% endfor %}
+
+    // Direct return stock hint and qty max from product dropdown
+    const productSelect = document.getElementById('product_id');
+    const qtyInput = document.getElementById('direct_qty');
+    const stockInfo = document.getElementById('stockInfo');
+
+    function updateStockInfo() {
+        const opt = productSelect.options[productSelect.selectedIndex];
+        const stock = opt ? parseInt(opt.getAttribute('data-stock') || '0') : 0;
+        const price = opt ? parseFloat(opt.getAttribute('data-price') || '0') : 0;
+        stockInfo.textContent = 'Current stock: ' + stock + (price ? (' | Product Price: ' + price.toFixed(2)) : '');
+        qtyInput.max = stock > 0 ? stock : '';
+    }
+
+    if (productSelect) {
+        productSelect.addEventListener('change', updateStockInfo);
+        updateStockInfo();
+    }
+
+    // optional: prevent user from entering qty > stock (simple client-side guard)
+    qtyInput && qtyInput.addEventListener('input', function() {
+        const max = parseInt(this.max || '0');
+        if (max > 0 && parseInt(this.value || '0') > max) {
+            this.value = max;
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Manage Teacher Salaries{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Manage Teacher Salaries</h2>
+
+  <!-- Month/Year selector (GET) -->
+  <form method="GET" action="{{ url_for('manage_teacher_salaries') }}" class="row g-2 mb-3">
+    <div class="col-auto">
+      <label class="form-label">Month</label>
+      <select name="month" class="form-select">
+        {% for m in range(1,13) %}
+          <option value="{{ m }}" {% if selected_month|int == m %}selected{% endif %}>{{ "{:02d}".format(m) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto">
+      <label class="form-label">Year</label>
+      <select name="year" class="form-select">
+        {% for y in years %}
+          <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-auto align-self-end">
+      <button class="btn btn-secondary">Load</button>
+    </div>
+  </form>
+
+  <!-- POST form to save all teacher salaries for selected month/year -->
+  <form method="POST" action="{{ url_for('manage_teacher_salaries', month=selected_month, year=selected_year) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="table-responsive">
+      <table class="table table-striped table-bordered">
+        <thead>
+          <tr>
+            <th>Teacher</th>
+            <th class="text-end">Amount</th>
+            <th class="text-end">Bonus</th>
+            <th class="text-end">Deduction</th>
+            <th class="text-end">Net</th>
+            <th>Paid</th>
+            <th>Paid Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in teachers_rows %}
+          <tr>
+            <td>{{ r['name'] }}</td>
+
+            <td style="width:120px">
+              <input type="number" step="0.01" name="amount_{{ r['teacher_id'] }}" class="form-control text-end"
+                value="{{ (r['amount'] is not none) and ('%.2f'|format(r['amount'])) or '' }}">
+            </td>
+
+            <td style="width:120px">
+              <input type="number" step="0.01" name="bonus_{{ r['teacher_id'] }}" class="form-control text-end"
+                value="{{ (r['bonus'] is not none) and ('%.2f'|format(r['bonus'])) or '' }}">
+            </td>
+
+            <td style="width:120px">
+              <input type="number" step="0.01" name="deduction_{{ r['teacher_id'] }}" class="form-control text-end"
+                value="{{ (r['deduction'] is not none) and ('%.2f'|format(r['deduction'])) or '' }}">
+            </td>
+
+            <td class="text-end">
+              {{ '%.2f' | format( ((r['amount'] or 0) + (r['bonus'] or 0) - (r['deduction'] or 0)) ) }}
+            </td>
+
+            <td class="text-center">
+              <input type="checkbox" name="paid_{{ r['teacher_id'] }}" {% if r['paid'] and r['paid']|int == 1 %}checked{% endif %}>
+            </td>
+
+            <td style="width:140px">
+              <input type="date" name="paid_date_{{ r['teacher_id'] }}" class="form-control"
+                value="{{ r['paid_date'] or '' }}">
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+      <button type="submit" class="btn btn-primary">Save All</button>
+      <a href="{{ url_for('teacher_salaries') }}" class="btn btn-secondary">View Salary Records</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

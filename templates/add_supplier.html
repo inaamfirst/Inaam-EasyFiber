@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Add Supplier{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Add New Supplier</h2>
+    <form method="post" id="add-supplier-form">
+    {{ csrf_token() }}
+    {{ csrf_token() }}
+        <div class="mb-3">
+            <label>Name</label>
+            <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label>Contact</label>
+            <input type="text" name="contact" class="form-control">
+        </div>
+        <div class="mt-3">
+            <button type="submit" class="btn btn-success">Save Supplier</button>
+            <a href="{{ url_for('suppliers') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<!-- JS: Notify parent window after adding supplier -->
+<script>
+document.getElementById("add-supplier-form").addEventListener("submit", function(e) {
+    // Let the form submit normally
+    setTimeout(function() {
+        // After submission, notify the opener (parent window)
+        if (window.opener) {
+            window.opener.postMessage('supplierAdded', '*');
+        }
+        window.close(); // Close the popup window
+    }, 100);
+});
+</script>
+{% endblock %}

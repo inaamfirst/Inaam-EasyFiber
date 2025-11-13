@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Pay Teacher Salary{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Pay Teacher Salary</h2>
+
+  <form method="get" action="{{ url_for('pay_teacher_salary') }}" class="row g-2 mb-3">
+    <div class="col-md-4">
+      <label class="form-label">Select Teacher</label>
+      <select name="teacher_id" class="form-select" onchange="this.form.submit()">
+        <option value="">-- choose --</option>
+        {% for t in teachers %}
+          <option value="{{ t.id }}" {% if selected_teacher and (selected_teacher|int) == t.id %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 align-self-end">
+      <a href="{{ url_for('teacher_salaries') }}" class="btn btn-outline-secondary">Back to Salaries</a>
+    </div>
+  </form>
+
+  <form method="post" action="{{ url_for('pay_teacher_salary') }}" class="row g-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-3">
+      <label class="form-label">Teacher</label>
+      <select name="teacher_id" class="form-select" required>
+        <option value="">-- choose --</option>
+        {% for t in teachers %}
+          <option value="{{ t.id }}" {% if selected_teacher and (selected_teacher|int) == t.id %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label">Basic</label>
+      <input name="base_amount" id="base_amount" type="number" step="0.01" class="form-control" value="{{ base_amount }}" readonly>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label">Bonus</label>
+      <input name="bonus" id="bonus" type="number" step="0.01" class="form-control" value="0" oninput="updateFinal()">
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label">Deduction</label>
+      <input name="deduction" id="deduction" type="number" step="0.01" class="form-control" value="0" oninput="updateFinal()">
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Final Amount</label>
+      <input id="final_amount" type="text" class="form-control" readonly>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label">Month</label>
+      <select name="month" class="form-select">
+        {% for m in range(1,13) %}
+          <option value="{{ m }}" {% if (pre_month|int) == m %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label">Year</label>
+      <input name="year" type="number" class="form-control" value="{{ pre_year }}">
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Paid Date</label>
+      <input name="paid_date" type="date" class="form-control" value="{{ today }}">
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">Remarks</label>
+      <input name="remarks" class="form-control">
+    </div>
+
+    <div class="col-12 mt-2">
+      <button class="btn btn-success" type="submit">Pay & Save</button>
+      <a href="{{ url_for('teacher_salaries') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  function parseVal(id) {
+    const v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) ? 0 : v;
+  }
+  function updateFinal() {
+    const base = parseVal('base_amount');
+    const bonus = parseVal('bonus');
+    const deduction = parseVal('deduction');
+    const finalVal = (base + bonus - deduction);
+    document.getElementById('final_amount').value = finalVal.toFixed(2);
+  }
+  // init final amount on load
+  updateFinal();
+</script>
+{% endblock %}

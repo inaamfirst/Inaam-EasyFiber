@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Edit Timetable — School{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h3>Edit Timetable — Class: 
+      {% for c in classes %}
+        {% if c.id == class_id %}{{ c.name }}{% endif %}
+      {% endfor %}
+    </h3>
+    <p class="small text-muted">Fill each cell with "Subject || Teacher" or leave empty. E.g. <em>Math || 2</em> where 2 is teacher id (select teacher from dropdown below).</p>
+  </div>
+  <div>
+    <a href="{{ url_for('timetable', class_id=class_id) }}" class="btn btn-secondary">Back to View</a>
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('timetable_edit', class_id=class_id) }}">
+  {{ csrf_token() }}
+  <div class="mb-3">
+    <label class="form-label small">Teachers (ID - Name)</label>
+    <div class="small text-muted">
+      {% for t in teachers %}
+        <span class="me-2"><strong>{{ t.id }}</strong> — {{ t.name }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm align-middle">
+      <thead class="table-light">
+        <tr>
+          <th style="min-width:120px">Day / Period</th>
+          {% for p in periods %}
+            <th class="text-center">
+              <div class="fw-bold">{{ p.name }}</div>
+              <div class="small text-muted">{{ p.start_time }} - {{ p.end_time }}</div>
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in days %}
+          <tr>
+            <th class="table-secondary">{{ d.name }}</th>
+            {% for p in periods %}
+              {% set cell = grid.get(d.id, {}).get(p.id) %}
+              <td>
+                <div class="mb-1">
+                  <input type="text" class="form-control form-control-sm" name="cell_{{ d.id }}_{{ p.id }}" 
+                         placeholder="Subject (e.g. Math)" value="{{ cell.subject if cell and cell.subject }}">
+                </div>
+                <div>
+                  <select name="cell_teacher_{{ d.id }}_{{ p.id }}" class="form-select form-select-sm">
+                    <option value="">-- Teacher (optional) --</option>
+                    {% for t in teachers %}
+                      <option value="{{ t.id }}" {% if cell and cell.teacher_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                {# We will submit combined data; to keep form parsing simple, we put a hidden field updated by JS on submit #}
+                <input type="hidden" name="cell_{{ d.id }}_{{ p.id }}" id="hidden_cell_{{ d.id }}_{{ p.id }}" value="{% if cell %}{{ cell.subject or '' }}||{{ cell.teacher_id or '' }}{% endif %}">
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-3">
+    <button type="submit" class="btn btn-primary">Save Timetable</button>
+  </div>
+</form>
+
+<script>
+  // On submit, gather subject and teacher select fields and store into hidden combined input format "subject||teacher_id"
+  (function(){
+    const form = document.currentScript ? document.currentScript.closest('form') : document.querySelector('form');
+    if (!form) return;
+    form.addEventListener('submit', function(e){
+      // for each period/day input pair, combine values
+      {% for d in days %}
+        {% for p in periods %}
+          (function(){
+            const subjInput = document.querySelector('input[name="cell_{{ d.id }}_{{ p.id }}"]');
+            const teacherSelect = document.querySelector('select[name="cell_teacher_{{ d.id }}_{{ p.id }}"]');
+            const hidden = document.getElementById('hidden_cell_{{ d.id }}_{{ p.id }}');
+            if (!subjInput || !teacherSelect || !hidden) return;
+            const s = subjInput.value ? subjInput.value.trim() : '';
+            const t = teacherSelect.value ? teacherSelect.value : '';
+            // hidden format: subject||teacher_id
+            hidden.value = (s || '') + '||' + (t || '');
+          })();
+        {% endfor %}
+      {% endfor %}
+      // allow normal submit
+    });
+  })();
+</script>
+{% endblock %}

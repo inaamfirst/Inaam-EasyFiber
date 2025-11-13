@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} - Report Card{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow p-4">
+        <div class="d-flex justify-content-between">
+            <h3>Report Card — {{ student.name }}</h3>
+            <button class="btn btn-outline-primary" onclick="window.print()">🖨️ Print</button>
+        </div>
+        <p>Class: {{ student.class }} | Roll No: {{ student.roll_no }}</p>
+
+        <table class="table table-bordered mt-3">
+            <thead class="table-light">
+                <tr>
+                    <th>Exam</th>
+                    <th>Subject</th>
+                    <th>Marks Obtained</th>
+                    <th>Total Marks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in marks %}
+                <tr>
+                    <td>{{ m.exam_name }}</td>
+                    <td>{{ m.subject_name }}</td>
+                    <td>{{ m.marks_obtained }}</td>
+                    <td>{{ m.total_marks }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="mt-4">
+            <h5>Total Marks: {{ total_obtained }} / {{ total_full }}</h5>
+            <h5>Percentage: {{ "%.2f"|format(percentage) }}%</h5>
+            <h5>Grade: <span class="badge bg-success fs-6">{{ grade

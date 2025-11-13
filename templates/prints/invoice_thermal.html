@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice {{ invoice.invoice_number }}</title>
+    <style>
+        body { font-family: monospace; font-size: 12px; width: 80mm; margin: 0; }
+        h2, h3 { text-align: center; margin: 2px 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        th, td { padding: 2px; text-align: left; }
+        .right { text-align: right; }
+        .total-row { font-weight: bold; }
+        .small { font-size: 10px; }
+    </style>
+</head>
+<body>
+    <h2>Sawera Book Store</h2>
+    <div class="small" style="text-align:center;">
+        52 Liaqat Market Nawabshah<br>
+        0308-3227082<br>
+        0300-3616470
+    </div>
+
+    <p>
+        Invoice #: {{ invoice.invoice_number }}<br>
+        Date: {{ invoice.date }}<br>
+        Customer: {{ invoice.customer_name or '-' }}<br>
+        Phone: {{ invoice.customer_phone or '-' }}<br>
+        Created By: {{ invoice.created_by_name or '-' }}
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Item</th>
+                <th>Co</th>         <!-- short for Company for narrow receipt -->
+                <th>Qty</th>
+                <th>Price</th>   <!-- 👈 NEW -->
+                <th>Disc%</th>   <!-- 👈 NEW -->
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item.product_name }}</td>
+                <td>{{ (item.company_name[:6] + '...') if item.company_name and item.company_name|length > 6 else (item.company_name or '-') }}</td>
+                <td>{{ item.quantity }} {{ item.unit }}</td>
+                <td class="right">{{ '%.2f' % item.unit_price }}</td>
+                <td class="right">{{ '%.1f' % item.discount_pct }}</td>   <!-- 👈 NEW -->
+                <td class="right">{{ '%.2f' % item.amount }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table style="margin-top: 5px; width: 100%;">
+        <tr><td>Subtotal:</td><td class="right">{{ '%.2f' % invoice.subtotal }}</td></tr>
+        <tr><td>Tax:</td><td class="right">{{ '%.2f' % invoice.tax }}</td></tr>
+        <tr class="total-row"><td>Total:</td><td class="right">{{ '%.2f' % invoice.total }}</td></tr>
+        <tr><td>Paid:</td><td class="right">{{ '%.2f' % invoice.amount_paid }}</td></tr>
+        <tr><td>Balance:</td><td class="right">{{ '%.2f' % invoice.balance_due }}</td></tr>
+    </table>
+    <p class="center">________________________</p>
+    <p class="center">Please keep this bill for return or any complain</p>
+
+    <div style="text-align:center; font-size:12px; margin-top:20px;">
+    -------------------------------- <br>
+|     Thank you for shopping! |<br>
+    --------------------------------
+    </div>
+</body>
+</html>

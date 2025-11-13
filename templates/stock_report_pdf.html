@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Stock Report</title>
+    <style>
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #000; padding: 5px; text-align: left; }
+        th { background: #eee; }
+        h2 { text-align: center; }
+    </style>
+</head>
+<body>
+    <h2>{{ company_name }} - Stock Report</h2>
+
+    <h4>Current Stock</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Product Name</th>
+                <th>Current Stock</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td>{{ p.sku or p.code }}</td>   <!-- ✅ Show SKU, fallback to code -->
+                <td>{{ p.name }}</td>
+                <td>{{ p.stock }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" style="text-align:center;">No products found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h4>Stock Movements</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>SKU</th>
+                <th>Product Name</th>
+                <th>Change</th>
+                <th>Reason</th>
+                <th>Invoice/PO</th>
+                <th>User</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in movements %}
+            <tr>
+                <td>{{ m.created_at }}</td>
+                <td>{{ m.sku or m.code }}</td>   <!-- ✅ SKU with fallback -->
+                <td>{{ m.product_name }}</td>
+                <td>{{ m.change_amount }}</td>
+                <td>{{ m.reason }}</td>
+                <td>{{ m.related_invoice or '-' }}</td>
+                <td>{{ m.changed_by or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align:center;">No stock movements found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Return #{{ ret.id }}</title>
+    <style>
+        body {
+            width: 80mm;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 0;
+            padding: 5px;
+        }
+        h2, h3 { text-align: center; margin: 5px 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        th, td { padding: 2px 0; text-align: left; }
+        th { border-bottom: 1px dashed #000; }
+        tfoot td { border-top: 1px dashed #000; font-weight: bold; }
+        .text-right { text-align: right; }
+        .center { text-align: center; }
+    </style>
+</head>
+<body onload="window.print()">
+    <h2>Sawera Book Depot</h2>
+    <h3>RETURN INVOICE</h3>
+    <p>Return #{{ ret.id }}</p>
+    <p>Date: {{ ret.date }}</p>
+    <p>Invoice: {{ ret.invoice_number }}</p>
+    <p>Customer: {{ ret.customer_name }}</p>
+    <p>Reason: {{ ret.reason or '-' }}</p>
+    <p>Created By: {{ ret.created_by_name or '-' }}</p> <!-- ✅ Username -->
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Price</th>
+                <th class="text-right">Refund</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set total = namespace(value=0) %}
+            {% for item in items %}
+            <tr>
+                <td>{{ item.product_name }}</td>
+                <td class="text-right">{{ item.return_quantity }}</td>
+                <td class="text-right">{{ "%.2f"|format(item.unit_price) }}</td>
+                <td class="text-right">{{ "%.2f"|format(item.refund_amount) }}</td>
+            </tr>
+            {% set total.value = total.value + item.refund_amount %}
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-right">Total Refund:</td>
+                <td class="text-right">Rs. {{ "%.2f"|format(total.value) }}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <p class="center">________________________</p>
+    <p class="center">Please keep this bill for return or any complain</p>
+
+    <div style="text-align:center; font-size:12px; margin-top:20px;">
+    -------------------------------- <br>
+|     Thank you for shopping! |<br>
+    --------------------------------
+</div>   
+</body>
+</html>

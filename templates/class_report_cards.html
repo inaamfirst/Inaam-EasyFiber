@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ class_name }} Report Cards{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h3>📘 Class {{ class_name }} — Report Summary</h3>
+
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Student</th>
+                <th>Total Marks</th>
+                <th>Obtained</th>
+                <th>Percentage</th>
+                <th>Grade</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in results %}
+            <tr>
+                <td>{{ r.student.name }}</td>
+                <td>{{ r.total_full }}</td>
+                <td>{{ r.total_obtained }}</td>
+                <td>{{ r.percentage }}%</td>
+                <td><span class="badge bg-primary">{{ r.grade }}</span></td>
+                <td><a href="/report_cards/view/{{ r.student.id }}" class="btn btn-sm btn-outline-secondary">View</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="/report_cards" class="btn btn-secondary mt-3">⬅ Back</a>
+</div>
+{% endblock %}

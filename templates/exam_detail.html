@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Exam — {{ exam.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3>{{ exam.name }}</h3>
+    <div class="small text-muted">Class: {{ exam.class_id }} | Date: {{ exam.exam_date or '—' }} | Total: {{ exam.total_marks }}</div>
+    <div class="small mt-1">{{ exam.notes }}</div>
+  </div>
+  <div>
+    <a href="{{ url_for('marks_entry', exam_id=exam.id) }}" class="btn btn-outline-success">Enter/Edit Marks</a>
+    <a href="{{ url_for('exams_edit', exam_id=exam.id) }}" class="btn btn-outline-secondary">Edit Exam</a>
+    <a href="{{ url_for('exams') }}" class="btn btn-secondary">Back</a>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-sm table-bordered">
+    <thead class="table-light">
+      <tr>
+        <th>#</th>
+        <th>Student</th>
+        <th class="text-end">Marks</th>
+        <th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sid, m in marks.items() %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ m.student_name }}</td>
+        <td class="text-end">{{ m.marks }}</td>
+        <td>{{ m.remarks }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="text-center text-muted">No marks entered yet</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

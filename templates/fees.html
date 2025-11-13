@@ -1,0 +1,306 @@
+{# templates/fees.html (replace existing file) #}
+{% extends "base.html" %}
+{% block title %}Customer Fees{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <h4 class="mb-0">Internet Fees</h4>
+
+        <div class="d-flex gap-2 align-items-center">
+          <div>
+            <select id="month" class="form-select form-select-sm">
+              {% for m in range(1,13) %}
+                <option value="{{m}}" {% if m==month %}selected{% endif %}>{{m}}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <select id="year" class="form-select form-select-sm">
+              {% for y in years %}
+                <option value="{{y}}" {% if y==year %}selected{% endif %}>{{y}}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <input id="q" class="form-control form-control-sm" placeholder="Search name, company or phone" style="min-width:220px;" value="{{q}}">
+          <select id="area" class="form-select form-select-sm">
+            <option value="">All areas</option>
+            {% for a in areas %}
+              <option value="{{a}}" {% if a==area %}selected{% endif %}>{{a}}</option>
+            {% endfor %}
+          </select>
+
+          <button id="applyFilters" class="btn btn-primary btn-sm">Apply</button>
+          <button id="exportCsv" class="btn btn-outline-secondary btn-sm">Export CSV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-2 d-flex justify-content-between align-items-center">
+    <div>
+      <button id="saveAll" class="btn btn-success btn-sm">Save All</button>
+      <span id="saveAllStatus" class="ms-2 text-muted small"></span>
+    </div>
+
+    <div>
+      <a href="{{ url_for('fees_records') }}" class="btn btn-outline-info btn-sm">View Records</a>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover table-striped align-middle">
+      <thead class="table-light sticky-top">
+        <tr>
+          <th style="width:38px">#</th>
+          <th>Name</th>
+          <th>Company</th>
+          <th>Phone</th>
+          <th>Address</th>
+          <th style="width:140px">Fee Amount</th>
+          <th style="width:140px">Remaining Balance</th>
+          <th style="width:160px">Vendor</th>
+          <th style="width:100px">Package Activated</th>
+          <th style="width:80px">Paid</th>
+          <th style="width:120px">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="feesBody">
+        {% for r in rows %}
+          <tr data-customer-id="{{ r[0] }}" data-fee-id="{{ r[10] or '' }}">
+            <td>{{ loop.index }}</td>
+            <td class="text-truncate" style="max-width:180px">{{ r[1] }}</td> {# name @1 #}
+            <td class="text-truncate" style="max-width:160px">{{ r[2] or '' }}</td> {# company_name @2 #}
+            <td>{{ r[3] or '' }}</td> {# phone @3 #}
+            <td class="text-truncate" style="max-width:180px">{{ r[4] or '' }}</td> {# address @4 #}
+            <td>
+              <input type="number" step="0.01" class="form-control form-control-sm fee-amount" value="{{ r[5] if r[5] is not none else '' }}" placeholder="0.00" />
+            </td>
+            <td>
+              <input type="number" step="0.01" class="form-control form-control-sm fee-remaining" value="{{ r[6] if r[6] is not none else '' }}" placeholder="0.00" />
+            </td>
+            <td>
+              <input type="text" class="form-control form-control-sm fee-vendor" value="{{ r[7] or '' }}" placeholder="Vendor" />
+            </td>
+            <td class="text-center">
+              <input type="checkbox" class="fee-package" {% if r[8] %}checked{% endif %} />
+            </td>
+            <td class="text-center">
+              <input type="checkbox" class="fee-paid" {% if r[9] %}checked{% endif %} />
+            </td>
+            <td>
+              <button class="btn btn-sm btn-outline-primary btn-save">Save</button>
+              <span class="save-indicator ms-2 small text-muted"></span>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Simple feedback area -->
+  <div id="toast" style="position: fixed; right: 20px; bottom: 20px; display:none;" class="alert alert-success"></div>
+</div>
+
+<script>
+(function () {
+  // CSRF helper
+  function getCsrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) return meta.getAttribute('content');
+    function readCookie(name) {
+      const v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+      return v ? v.pop() : '';
+    }
+    return readCookie('csrf_token') || readCookie('csrf') || '';
+  }
+  const CSRF_TOKEN = getCsrfToken();
+
+  const monthEl = document.getElementById('month');
+  const yearEl = document.getElementById('year');
+  const qEl = document.getElementById('q');
+  const areaEl = document.getElementById('area');
+  const applyBtn = document.getElementById('applyFilters');
+  const exportBtn = document.getElementById('exportCsv');
+  const saveAllBtn = document.getElementById('saveAll');
+  const toast = document.getElementById('toast');
+
+  const showToast = (msg, ok=true) => {
+    toast.style.display = 'block';
+    toast.className = ok ? 'alert alert-success' : 'alert alert-danger';
+    toast.innerText = msg;
+    setTimeout(()=> toast.style.display='none', 2500);
+  };
+
+  applyBtn.addEventListener('click', ()=> {
+    const qs = new URLSearchParams({
+      month: monthEl.value, year: yearEl.value, q: qEl.value, area: areaEl.value
+    });
+    window.location = window.location.pathname + '?' + qs.toString();
+  });
+
+  exportBtn.addEventListener('click', ()=> {
+    const qs = new URLSearchParams({
+      month: monthEl.value, year: yearEl.value, q: qEl.value, area: areaEl.value
+    });
+    window.location = '/fees/export_csv?' + qs.toString();
+  });
+
+  function fetchWithCsrf(url, opts) {
+    opts = opts || {};
+    opts.headers = opts.headers || {};
+    if (CSRF_TOKEN) {
+      opts.headers['X-CSRFToken'] = CSRF_TOKEN;
+      opts.headers['X-CSRF-Token'] = CSRF_TOKEN;
+    }
+    return fetch(url, opts);
+  }
+
+  // ✅ FIXED — include package_activated + paid state when saving
+  async function saveRow(tr) {
+    const customer_id = tr.dataset.customerId;
+    const amount = tr.querySelector('.fee-amount').value || 0;
+    const remaining_balance = tr.querySelector('.fee-remaining').value || 0;
+    const vendor = tr.querySelector('.fee-vendor').value || '';
+    const package_activated = tr.querySelector('.fee-package').checked ? 1 : 0;
+    const paid = tr.querySelector('.fee-paid').checked ? 1 : 0;
+
+    const btn = tr.querySelector('.btn-save');
+    btn.disabled = true;
+    const span = tr.querySelector('.save-indicator');
+    span.innerText = 'Saving...';
+    try {
+      const res = await fetchWithCsrf('/fees/save', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          customer_id,
+          month: monthEl.value,
+          year: yearEl.value,
+          amount,
+          remaining_balance,
+          vendor,
+          package_activated,
+          paid
+        })
+      });
+      const js = await res.json();
+      if (js && js.success) {
+        span.innerText = 'Saved';
+        span.style.color = 'green';
+      } else {
+        span.innerText = 'Error';
+        span.style.color = 'red';
+      }
+    } catch (e) {
+      span.innerText = 'Error';
+      span.style.color = 'red';
+    } finally {
+      btn.disabled = false;
+      setTimeout(()=> { if (span.innerText) span.innerText = ''; }, 1500);
+    }
+  }
+
+  // Toggle paid (keeps previous behavior)
+  async function togglePaid(customer_id, paid, tr) {
+    const span = tr.querySelector('.save-indicator');
+    span.innerText = 'Updating...';
+    try {
+      const res = await fetchWithCsrf('/fees/toggle_paid', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({customer_id, month: monthEl.value, year: yearEl.value, paid})
+      });
+      const js = await res.json();
+      if (js && js.success) {
+        span.innerText = 'Updated';
+        span.style.color = 'green';
+      } else {
+        span.innerText = 'Error';
+        span.style.color = 'red';
+      }
+    } catch (e) {
+      span.innerText = 'Error';
+      span.style.color = 'red';
+    } finally {
+      setTimeout(()=> { span.innerText = ''; }, 1400);
+    }
+  }
+
+  // Toggle package activated (keeps previous behavior)
+  async function togglePackage(customer_id, activated, tr) {
+    const span = tr.querySelector('.save-indicator');
+    span.innerText = 'Updating...';
+    try {
+      const res = await fetchWithCsrf('/fees/toggle_package', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({customer_id, month: monthEl.value, year: yearEl.value, activated})
+      });
+      const js = await res.json();
+      if (js && js.success) {
+        span.innerText = 'Updated';
+        span.style.color = 'green';
+      } else {
+        span.innerText = 'Error';
+        span.style.color = 'red';
+      }
+    } catch (e) {
+      span.innerText = 'Error';
+      span.style.color = 'red';
+    } finally {
+      setTimeout(()=> { span.innerText = ''; }, 1400);
+    }
+  }
+
+  // Attach handlers
+  document.querySelectorAll('.btn-save').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const tr = e.target.closest('tr');
+      saveRow(tr);
+    });
+  });
+
+  function debounce(fn, wait){ let t; return (...a)=>{ clearTimeout(t); t = setTimeout(()=>fn(...a), wait); }; }
+  document.querySelectorAll('.fee-amount, .fee-remaining, .fee-vendor').forEach(input => {
+    input.addEventListener('input', debounce((ev) => {
+      const tr = ev.target.closest('tr');
+      const span = tr.querySelector('.save-indicator');
+      span.innerText = 'Editing...';
+    }, 700));
+  });
+
+  document.querySelectorAll('.fee-paid').forEach(chk => {
+    chk.addEventListener('change', (ev) => {
+      const tr = ev.target.closest('tr');
+      const customer_id = tr.dataset.customerId;
+      const paid = ev.target.checked ? 1 : 0;
+      togglePaid(customer_id, paid, tr);
+    });
+  });
+
+  document.querySelectorAll('.fee-package').forEach(chk => {
+    chk.addEventListener('change', (ev) => {
+      const tr = ev.target.closest('tr');
+      const customer_id = tr.dataset.customerId;
+      const activated = ev.target.checked ? 1 : 0;
+      togglePackage(customer_id, activated, tr);
+    });
+  });
+
+  saveAllBtn.addEventListener('click', async () => {
+    saveAllBtn.disabled = true;
+    const trs = Array.from(document.querySelectorAll('#feesBody tr'));
+    for (const tr of trs) {
+      await saveRow(tr);
+    }
+    saveAllBtn.disabled = false;
+    showToast('All saved');
+  });
+})();
+</script>
+
+{% endblock %}

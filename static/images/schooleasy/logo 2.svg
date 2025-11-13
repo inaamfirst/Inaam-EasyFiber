@@ -1,0 +1,7 @@
+<svg width="400" height="64" viewBox="0 0 400 64" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="64" height="64" fill="#0B4F6C" rx="8" />
+<rect x="80" y="8" width="312" height="48" fill="none" />
+<rect x="80" y="8" width="20" height="48" fill="#0B4F6C" rx="4" />
+<text x="110" y="34" font-family="Poppins, Arial, sans-serif" font-size="20" font-weight="700" fill="#1F2933">Inaam</text>
+<text x="110" y="52" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#2AB7CA">SchoolEasy</text>
+</svg>

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Current Stock{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Current Stock & Stock Movements</h3>
+
+    <!-- Filter Form -->
+    <form method="get" class="mb-3 row g-2">
+        <div class="col-md-3">
+            <input type="text" class="form-control" name="product" placeholder="Product name" value="{{ product_query }}">
+        </div>
+        <div class="col-md-2">
+            <input type="date" class="form-control" name="from" value="{{ date_from }}">
+        </div>
+        <div class="col-md-2">
+            <input type="date" class="form-control" name="to" value="{{ date_to }}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+    </form>
+
+    <!-- Export Buttons -->
+    <div class="mb-3">
+        <a href="{{ url_for('stock_report_export_csv', product=product_query, from=date_from, to=date_to) }}" class="btn btn-success">Export CSV</a>
+        <a href="{{ url_for('stock_report_export_pdf', product=product_query, from=date_from, to=date_to) }}" class="btn btn-danger">Export PDF</a>
+    </div>
+
+    <!-- Current Stock Table -->
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Product Code</th>
+                <th>Product Name</th>
+                <th>Current Stock</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td>{{ p.code }}</td>
+                <td>{{ p.name }}</td>
+                <td>{{ p.stock }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="text-center">No products found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Stock Movements Table -->
+    <h4 class="mt-4">Stock Movements</h4>
+    <table class="table table-bordered table-striped mt-2">
+        <thead class="table-light">
+            <tr>
+                <th>Date</th>
+                <th>Product</th>
+                <th>Change</th>
+                <th>Reason</th>
+                <th>Invoice / PO</th>
+                <th>User</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sm in movements %}
+            <tr>
+                <td>{{ sm.created_at }}</td>
+                <td>{{ sm.product_name }}</td>
+                <td>{{ sm.change_amount }}</td>
+                <td>{{ sm.reason }}</td>
+                <td>{{ sm.related_invoice or '' }}</td>
+                <td>{{ sm.changed_by or 'N/A' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center">No stock movements found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

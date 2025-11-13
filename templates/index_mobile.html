@@ -1,0 +1,37 @@
+{% extends 'base_mobile.html' %}
+
+{% block title %}Dashboard - Mobile{% endblock %}
+
+{% block content %}
+<section class="mobile-dashboard" aria-labelledby="mobile-dashboard-title">
+  <h2 id="mobile-dashboard-title" class="mobile-title">Inaam Internet Fiber Connection</h2>
+
+  <div class="mobile-cards" role="list">
+    <a class="card" role="listitem" href="{{ safe_url_for('fees_page') }}" aria-label="Fees">Fees</a>
+    <a class="card" role="listitem" href="{{ safe_url_for('customers') }}" aria-label="Customers">Customers</a>
+    <a class="card" role="listitem" href="{{ safe_url_for('users') }}" aria-label="Users">Users</a>
+    {% if session.get('user_id') %}
+      <a class="card card-logout" role="listitem" href="{{ safe_url_for('logout') }}" aria-label="Logout">Logout</a>
+    {% endif %}
+  </div>
+
+  <div class="mobile-info" aria-live="polite">
+    <p class="info-title">Quick stats</p>
+    {% if stats is defined %}
+      <ul class="stats-list">
+        {% if stats.total_products is defined %}
+          <li>Total products: {{ stats.total_products }}</li>
+        {% endif %}
+        {% if stats.customers_count is defined %}
+          <li>Customers: {{ stats.customers_count }}</li>
+        {% endif %}
+        {% if stats.invoices_count is defined %}
+          <li>Invoices: {{ stats.invoices_count }}</li>
+        {% endif %}
+      </ul>
+    {% else %}
+      <p class="muted">No quick stats available</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

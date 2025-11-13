@@ -1,0 +1,12 @@
+Flask
+gunicorn
+pdfkit
+python-dotenv
+bcrypt
+flask-wtf
+python-barcode
+requests
+cryptography
+cffi
+pillow
+pyinstaller

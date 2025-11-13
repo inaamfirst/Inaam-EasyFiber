@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Stock Movements{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Stock Movements</h3>
+        <div class="btn-group">
+            <a href="{{ url_for('stock_balance') }}" class="btn btn-info">Current Stock</a>
+            <a href="{{ url_for('stock_report') }}" class="btn btn-secondary">Stock Report</a>
+            <a href="{{ url_for('add_stock') }}" class="btn btn-warning">Add Stock</a>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <form method="get" class="mb-3 row g-2">
+        <div class="col-md-4">
+            <input type="text" class="form-control" name="product"
+                   placeholder="Product name or SKU"
+                   value="{{ product_query }}">
+        </div>
+        <div class="col-md-3">
+            <input type="date" class="form-control" name="from" value="{{ date_from }}">
+        </div>
+        <div class="col-md-3">
+            <input type="date" class="form-control" name="to" value="{{ date_to }}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+    </form>
+
+    <!-- Stock Movements Table -->
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Date</th>
+                <th>SKU</th>
+                <th>Product Name</th>
+                <th>Change</th>
+                <th>Reason</th>
+                <th>User</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in movements %}
+            <tr>
+                <td>{{ m.created_at }}</td>
+                <td>{{ m.sku or m.product_code }}</td>
+                <td>{{ m.product_name }}</td>
+                <td>{{ m.change_amount }}</td>
+                <td>{{ m.reason }}</td>
+                <td>{{ m.user_name or "" }}</td>
+                <td>
+                    <form action="{{ url_for('delete_stock_movement', movement_id=m.id) }}"
+                          method="post" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-danger btn-sm"
+                                onclick="return confirm('Delete this stock movement?')">
+                            <i class="bi bi-trash"></i> Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center">No stock movements found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

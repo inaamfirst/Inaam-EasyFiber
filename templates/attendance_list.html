@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Attendance by Class{% endblock %}
+{% block content %}
+<div class="card shadow-sm p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0 text-success">Attendance by Class</h3>
+    <div>
+      <a href="{{ url_for('attendance_history') }}" class="btn btn-outline-primary btn-sm">View History</a>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('classes_add') }}" class="d-flex mb-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="name" class="form-control me-2" placeholder="New class name" required>
+    <button type="submit" class="btn btn-success btn-sm">+ Add Class</button>
+  </form>
+
+  <table class="table table-bordered table-hover">
+    <thead class="table-light">
+      <tr>
+        <th style="width:60px;">#</th>
+        <th>Class Name</th>
+        <th style="width:260px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in classes %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ c.name }}</td>
+        <td>
+          <div class="btn-group" role="group">
+            <a href="{{ url_for('attendance_class_view', class_id=c.id) }}" class="btn btn-outline-primary btn-sm">📋 Take Attendance</a>
+            <a href="{{ url_for('attendance_export_class', class_id=c.id) }}" class="btn btn-outline-success btn-sm">⬇ Export CSV</a>
+            <a href="{{ url_for('class_students', class_id=c.id) }}" class="btn btn-outline-info btn-sm">
+            👩‍🎓 View Students
+            </a>
+
+            <a href="{{ url_for('students_assign_classes') }}?filter_class={{ c.id }}" class="btn btn-outline-secondary btn-sm">Manage Students</a>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="text-center text-muted">No classes found. Add one above.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

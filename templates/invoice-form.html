@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Invoice #' ~ invoice.id if invoice else 'New Invoice' }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">{{ 'Edit Invoice #' ~ invoice.id if invoice else 'New Invoice' }}</h2>
+
+    <form method="POST">
+    {{ csrf_token() }}
+    {{ csrf_token() }}
+        <!-- Customer -->
+        <div class="mb-3">
+            <label class="form-label">Customer</label>
+            <select name="customer_id" required class="form-control form-control-lg">
+                <option value="">-- Select Customer --</option>
+                {% for c in customers %}
+                <option value="{{ c.id }}" {% if invoice and invoice.customer_id == c.id %}selected{% endif %}>
+                    {{ c.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Date -->
+        <div class="mb-3">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" class="form-control form-control-lg"
+                   value="{{ invoice.date if invoice else datetime.now().strftime('%Y-%m-%d') }}" required>
+        </div>
+
+        <!-- Payment Type -->
+        <div class="mb-3">
+            <label class="form-label">Payment Type</label>
+            <select name="payment_type" class="form-control form-control-lg">
+                <option value="cash" {% if not invoice or invoice.payment_type == 'cash' %}selected{% endif %}>Cash</option>
+                <option value="credit" {% if invoice and invoice.payment_type == 'credit' %}selected{% endif %}>Credit</option>
+            </select>
+        </div>
+
+        <!-- Items Table -->
+        <div class="table-responsive mb-3">
+            <table class="table table-bordered align-middle" id="itemsTable">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:50%">Product</th>
+                        <th style="width:10%">Unit</th>
+                        <th style="width:10%">Qty</th>
+                        <th style="width:15%">Price</th>
+                        <th style="width:15%">Line Total</th>
+                        <th style="width:5%"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if items %}
+                        {% for item in items %}
+                        <tr>
+                            <td>
+                                <select name="product_id[]" class="form-control form-control-lg product-select w-100">
+                                    <option value="">-- Select Product --</option>
+                                    {% for p in products %}
+                                    <option value="{{ p.id }}" data-price="{{ p.price }}" {% if item.product_id == p.id %}selected{% endif %}>
+                                        {{ p.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td><input type="text" name="unit[]" value="{{ item.unit }}" class="form-control form-control-lg text-center"></td>
+                            <td><input type="number" step="1" name="quantity[]" value="{{ item.quantity }}" class="form-control form-control-lg qty text-center"></td>
+                            <td><input type="number" step="0.01" name="price[]" value="{{ item.unit_price }}" class="form-control form-control-lg price"></td>
+                            <td><input type="number" step="0.01" name="line_total[]" value="{{ item.price }}" class="form-control form-control-lg line-total" readonly></td>
+                            <td><button type="button" class="btn btn-danger btn-sm removeRow">✕</button></td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td>
+                                <select name="product_id[]" class="form-control form-control-lg product-select w-100">
+                                    <option value="">-- Select Product --</option>
+                                    {% for p in products %}
+                                    <option value="{{ p.id }}" data-price="{{ p.price }}">{{ p.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td><input type="text" name="unit[]" value="pcs" class="form-control form-control-lg text-center"></td>
+                            <td><input type="number" step="1" name="quantity[]" value="1" class="form-control form-control-lg qty text-center"></td>
+                            <td><input type="number" step="0.01" name="price[]" class="form-control form-control-lg price"></td>
+                            <td><input type="number" step="0.01" name="line_total[]" class="form-control form-control-lg line-total" readonly></td>
+                            <td><button type="button" class="btn btn-danger btn-sm removeRow">✕</button></td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+            <button type="button" id="addRow" class="btn btn-success btn-lg">+ Add Item</button>
+        </div>
+
+        <!-- Totals -->
+        <div class="row mb-3">
+            <div class="col-md-6"></div>
+            <div class="col-md-6">
+                <table class="table table-borderless text-end">
+                    <tr>
+                        <th class="text-end">Subtotal:</th>
+                        <td><input type="number" step="0.01" id="subtotal" name="subtotal" class="form-control form-control-lg text-end fw-bold" readonly></td>
+                    </tr>
+                    <tr>
+                        <th class="text-end">Tax %:</th>
+                        <td><input type="number" step="0.01" id="tax" name="tax" class="form-control form-control-lg text-end"></td>
+                    </tr>
+                    <tr>
+                        <th class="text-end">Discount:</th>
+                        <td><input type="number" step="0.01" id="discount" name="discount" class="form-control form-control-lg text-end"></td>
+                    </tr>
+                    <tr class="table-light">
+                        <th class="text-end">Grand Total:</th>
+                        <td><input type="number" step="0.01" id="grandTotal" name="grand_total" class="form-control form-control-lg text-end fw-bold" readonly></td>
+                    </tr>
+                    <tr>
+                        <th class="text-end">Amount Paid:</th>
+                        <td><input type="number" step="0.01" name="amount_paid" value="{{ invoice.amount_paid if invoice else 0 }}" class="form-control form-control-lg text-end"></td>
+                    </tr>
+                    <tr>
+                        <th class="text-end">Balance Due:</th>
+                        <td><input type="number" step="0.01" name="balance_due" value="{{ invoice.balance_due if invoice else 0 }}" class="form-control form-control-lg text-end fw-bold" readonly></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="mb-3">
+            <label class="form-label">Notes</label>
+            <textarea name="notes" class="form-control form-control-lg">{{ invoice.notes if invoice else '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">Save Invoice</button>
+    </form>
+</div>
+
+<!-- JS for dynamic rows and totals -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const itemsTable = document.querySelector("#itemsTable tbody");
+    const addRowBtn = document.querySelector("#addRow");
+    const subtotalInput = document.querySelector("#subtotal");
+    const taxInput = document.querySelector("#tax");
+    const discountInput = document.querySelector("#discount");
+    const grandTotalInput = document.querySelector("#grandTotal");
+    const balanceDueInput = document.querySelector("input[name='balance_due']");
+    const amountPaidInput = document.querySelector("input[name='amount_paid']");
+
+    function recalcTotals() {
+        let subtotal = 0;
+        itemsTable.querySelectorAll("tr").forEach(row => {
+            const price = parseFloat(row.querySelector(".price").value) || 0;
+            const qty = parseFloat(row.querySelector(".qty").value) || 0;
+            const total = price * qty;
+            row.querySelector(".line-total").value = total.toFixed(2);
+            subtotal += total;
+        });
+
+        subtotalInput.value = subtotal.toFixed(2);
+
+        const tax = parseFloat(taxInput.value) || 0;
+        const discount = parseFloat(discountInput.value) || 0;
+        const grand = subtotal + (subtotal * tax / 100) - discount;
+        grandTotalInput.value = grand.toFixed(2);
+
+        const paid = parseFloat(amountPaidInput.value) || 0;
+        balanceDueInput.value = (grand - paid).toFixed(2);
+    }
+
+    function bindRowEvents(row) {
+        row.querySelectorAll(".price, .qty").forEach(input => input.addEventListener("input", recalcTotals));
+        row.querySelector(".product-select").addEventListener("change", e => {
+            const price = e.target.selectedOptions[0].dataset.price || 0;
+            row.querySelector(".price").value = price;
+            recalcTotals();
+        });
+        row.querySelector(".removeRow").addEventListener("click", () => { row.remove(); recalcTotals(); });
+    }
+
+    // Bind existing rows
+    itemsTable.querySelectorAll("tr").forEach(bindRowEvents);
+
+    // Add row dynamically
+    addRowBtn.addEventListener("click", () => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+        <td>
+            <select name="product_id[]" class="form-control form-control-lg product-select w-100">
+                <option value="">-- Select Product --</option>
+                {% for p in products %}
+                    <option value="{{ p.id }}" data-price="{{ p.price }}">{{ p.name }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td><input type="text" name="unit[]" value="pcs" class="form-control form-control-lg text-center"></td>
+        <td><input type="number" step="1" name="quantity[]" value="1" class="form-control form-control-lg qty text-center"></td>
+        <td><input type="number" step="0.01" name="price[]" class="form-control form-control-lg price"></td>
+        <td><input type="number" step="0.01" name="line_total[]" class="form-control form-control-lg line-total" readonly></td>
+        <td><button type="button" class="btn btn-danger btn-sm removeRow">✕</button></td>`;
+        itemsTable.appendChild(row);
+        bindRowEvents(row);
+    });
+
+    [taxInput, discountInput, amountPaidInput].forEach(input => input.addEventListener("input", recalcTotals));
+
+    // Initial calculation
+    recalcTotals();
+});
+</script>
+{% endblock %}

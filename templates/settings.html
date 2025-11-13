@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Settings — School{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <h3>School Settings</h3>
+    <p class="text-muted small">Update school information, timezone and currency symbol.</p>
+
+    <form method="post" action="{{ url_for('settings_update') }}">
+      {{ csrf_token() }}
+      <div class="mb-3">
+        <label class="form-label">School name</label>
+        <input type="text" name="school_name" class="form-control" value="{{ school_info.name if school_info }}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Principal / Head</label>
+        <input type="text" name="principal" class="form-control" value="{{ school_info.principal if school_info }}">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Address</label>
+        <textarea name="address" class="form-control" rows="2">{{ school_info.address if school_info }}</textarea>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Phone</label>
+          <input type="text" name="phone" class="form-control" value="{{ school_info.phone if school_info }}">
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" value="{{ school_info.email if school_info }}">
+        </div>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Website</label>
+          <input type="text" name="website" class="form-control" value="{{ school_info.website if school_info }}">
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Timezone</label>
+          <input type="text" name="timezone" class="form-control" value="{{ school_info.timezone if school_info or 'Asia/Karachi' }}">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Currency symbol</label>
+        <input type="text" name="currency_symbol" class="form-control" value="{{ school_info.currency_symbol if school_info or 'Rs.' }}">
+        <div class="form-text">Examples: Rs., PKR, ₹</div>
+      </div>
+
+      <div class="mb-3">
+        <button class="btn btn-primary">Save Settings</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-md-4">
+    <h5>School Logo</h5>
+    <div class="card p-3 mb-3">
+      {% if school_info and school_info.logo_filename %}
+        <img src="{{ url_for('uploaded_logo', filename=school_info.logo_filename) }}" alt="Logo" class="img-fluid mb-3" style="max-height:120px;">
+      {% else %}
+        <div class="text-muted small mb-3">No logo uploaded.</div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('settings_logo_upload') }}" enctype="multipart/form-data">
+        {{ csrf_token() }}
+        <div class="mb-2">
+          <input type="file" name="logo" accept="image/*" class="form-control form-control-sm" required>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-success">Upload logo</button>
+          <button type="submit" formaction="{{ url_for('settings_logo_reset') }}" formmethod="post" class="btn btn-sm btn-outline-danger">Remove logo</button>
+        </div>
+      </form>
+
+      <div class="mt-3 small text-muted">
+        Max size: 2 MB. Allowed: png, jpg, jpeg, gif, webp.
+      </div>
+    </div>
+
+    <div class="card p-3">
+      <h6>Quick help</h6>
+      <ul class="small mb-0">
+        <li>Edit name, address and contact here.</li>
+        <li>Upload a clear logo (PNG recommended).</li>
+        <li>Timezone affects printed timestamps; set to <strong>Asia/Karachi</strong> for Pakistan.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

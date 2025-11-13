@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Return for Invoice #{{ invoice.id }} ({{ invoice.customer_name }})</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    
+    <div class="mb-3">
+      <label>Reason</label>
+      <input type="text" name="reason" class="form-control" placeholder="Reason for return">
+    </div>
+
+    <h5>Return Items</h5>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Code</th>
+          <th>Invoice Qty</th>
+          <th>Return Qty</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in items %}
+        <tr>
+          <td>{{ i.product_name }}</td>
+          <td>{{ i.product_code }}</td>
+          <td>{{ i.quantity }}</td>
+          <td>
+            <input type="hidden" name="product_id" value="{{ i.product_id }}">
+            <input type="number" name="quantity" class="form-control" min="0" max="{{ i.quantity }}">
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-success">Save Return</button>
+    <a href="{{ url_for('invoice_returns') }}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

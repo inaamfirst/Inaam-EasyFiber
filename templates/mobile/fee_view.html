@@ -1,0 +1,61 @@
+{# templates/mobile/fee_view.html #}
+{% extends 'base_mobile.html' %}
+
+{% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<section class="mobile-section" aria-labelledby="inv-title">
+  <h2 id="inv-title" class="mobile-title">Invoice {{ invoice.invoice_number }}</h2>
+
+  <div class="card">
+    <div class="muted small">Customer</div>
+    <div class="fw-bold">{{ invoice.customer_name or '—' }}</div>
+    <div class="muted small mt-2">Date</div>
+    <div>{{ invoice.date }}</div>
+  </div>
+
+  <div class="card mt-10">
+    <div class="muted small">Items</div>
+    {% if items %}
+      <ul class="line-items">
+        {% for it in items %}
+          <li>
+            <div class="li-row">
+              <div class="li-left">
+                <div class="li-name">{{ it.name }}</div>
+                <div class="muted small">x{{ it.quantity }}</div>
+              </div>
+              <div class="li-right">{{ (it.price * it.quantity) | money }}</div>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No items listed.</p>
+    {% endif %}
+    <hr>
+    <div class="totals">
+      <div class="row"><span>Subtotal</span><span>{{ invoice.subtotal | money }}</span></div>
+      <div class="row"><span>Tax</span><span>{{ invoice.tax | default(0) | money }}</span></div>
+      <div class="row"><strong>Total</strong><strong>{{ invoice.total | money }}</strong></div>
+      <div class="row"><span>Paid</span><span>{{ invoice.amount_paid | default(0) | money }}</span></div>
+      <div class="row"><span>Balance</span><span>{{ invoice.balance_due | default(0) | money }}</span></div>
+    </div>
+  </div>
+
+  {% if invoice.balance_due|float > 0 %}
+  <form method="post" action="{{ safe_url_for('add_payment') }}" class="form" style="margin-top:12px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="invoice_id" value="{{ invoice.id }}">
+    <label class="form-label">Pay amount</label>
+    <input type="number" name="amount" step="0.01" min="0.01" max="{{ invoice.balance_due }}" required />
+    <div class="btns">
+      <button type="submit" class="btn-primary">Pay</button>
+      <a class="btn-ghost" href="{{ safe_url_for('fees_page') }}">Back</a>
+    </div>
+  </form>
+  {% else %}
+    <a class="btn-ghost" href="{{ safe_url_for('fees_page') }}">Back to fees</a>
+  {% endif %}
+</section>
+{% endblock %}

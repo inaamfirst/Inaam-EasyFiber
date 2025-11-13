@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Teachers{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Teachers</h2>
+
+    <!-- Top quick links -->
+    <div class="btn-group" role="group" aria-label="teacher-links">
+      <a href="{{ url_for('teacher_salaries') }}" class="btn btn-outline-primary">Salaries</a>
+      <a href="{{ url_for('manage_teacher_salaries') }}" class="btn btn-outline-success">Manage Salaries</a>
+      <a href="{{ url_for('teacher_attendance') }}" class="btn btn-outline-info">Attendance</a>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <a href="{{ url_for('add_teacher') }}" class="btn btn-primary">+ Add New Teacher</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+      <thead class="table-light">
+        <tr>
+          <th style="width:60px;">ID</th>
+          <th>Name</th>
+          <th>Subject</th>
+          <th>Phone</th>
+          <th style="width:260px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for teacher in teachers %}
+        <tr>
+          <td class="align-middle text-center">{{ teacher.id }}</td>
+          <td class="align-middle">{{ teacher.name }}</td>
+          <td class="align-middle">{{ teacher.subject or '-' }}</td>
+          <td class="align-middle">{{ teacher.phone or '-' }}</td>
+          <td class="align-middle">
+            <div class="d-flex gap-1">
+              <!-- Primary actions -->
+              <a class="btn btn-sm btn-info" href="{{ url_for('view_teacher', teacher_id=teacher.id) }}">View</a>
+              <a class="btn btn-sm btn-warning" href="{{ url_for('edit_teacher', teacher_id=teacher.id) }}">Edit</a>
+
+              <!-- Per-teacher quick links -->
+              <a class="btn btn-sm btn-outline-primary"
+                 href="{{ url_for('teacher_salaries') }}?teacher_id={{ teacher.id }}"
+                 title="View salaries for {{ teacher.name }}">Salaries</a>
+
+              <a class="btn btn-sm btn-outline-success"
+                 href="{{ url_for('manage_teacher_salaries') }}?month=&year=&teacher_id={{ teacher.id }}"
+                 title="Manage salary for {{ teacher.name }}">Manage</a>
+
+              <a class="btn btn-sm btn-outline-info"
+                 href="{{ url_for('teacher_attendance') }}?teacher_id={{ teacher.id }}"
+                 title="View attendance for {{ teacher.name }}">Attendance</a>
+
+              <!-- Delete (form with CSRF) -->
+              <form action="{{ url_for('delete_teacher', teacher_id=teacher.id) }}" method="post" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this teacher?')">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center">No teachers found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

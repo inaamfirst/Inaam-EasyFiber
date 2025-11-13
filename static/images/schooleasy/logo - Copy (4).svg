@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="120" viewBox="0 0 460 120">
+<!-- Icon circle -->
+<g transform="translate(16,14)">
+<circle cx="48" cy="48" r="48" fill="#2AB7CA" />
+<!-- cap -->
+<path d="M18 46 L48 30 L78 46 L48 62 Z" fill="#0B4F6C" />
+<rect x="44" y="62" width="8" height="12" fill="#1F2933" rx="2" />
+<!-- nodes -->
+<circle cx="28" cy="26" r="4" fill="#F6C85F" />
+<circle cx="68" cy="26" r="4" fill="#F6C85F" />
+<circle cx="48" cy="86" r="4" fill="#F6C85F" />
+</g>
+
+
+<!-- Wordmark -->
+<text x="132" y="48" font-family="Montserrat, Arial, sans-serif" font-size="36" font-weight="700" fill="#1F2933">Inaam</text>
+<text x="132" y="78" font-family="Montserrat, Arial, sans-serif" font-size="18" fill="#0B4F6C">SchoolEasy</text>
+</svg>

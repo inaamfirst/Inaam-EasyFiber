@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Supplier Returns{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>Supplier Returns</h3>
+
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Date</th>
+                <th>Supplier</th>
+                <th>PO #</th>
+                <th>Product</th>
+                <th>Quantity Returned</th>
+                <th>Reason</th>
+                <th>User</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in returns %}
+            <tr>
+                <td>{{ r.date }}</td>
+                <td>{{ r.supplier_name or 'N/A' }}</td>
+                <td>{{ r.purchase_order_id }}</td>
+                <td>{{ r.product_name }}</td>
+                <td>{{ r.quantity }}</td>
+                <td>{{ r.reason }}</td>
+                <td>{{ r.user_name or 'N/A' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center">No returns found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

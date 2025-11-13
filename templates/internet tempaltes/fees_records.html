@@ -1,0 +1,76 @@
+{# templates/fees_records.html (replace existing file) #}
+{% extends "base.html" %}
+{% block title %}Fees Records{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h4>Fees Records</h4>
+  <div class="mb-2">
+    <a href="{{ url_for('fees_page') }}" class="btn btn-outline-secondary btn-sm">Back to Fees</a>
+    <a href="{{ url_for('fees_records_by_date') }}" class="btn btn-sm btn-outline-success">Filter by Date</a>
+    <a href="{{ url_for('fees_export_csv') }}?month={{month}}&year={{year}}&q={{q}}&area={{area}}" class="btn btn-sm btn-outline-primary">Export CSV</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Customer</th>
+          <th>Phone</th>
+          <th>Address</th>
+          <th>Year</th>
+          <th>Month</th>
+          <th>Amount</th>
+          <th>Remaining Balance</th>
+          <th>Vendor</th>
+          <th>Package Activated</th>
+          <th>Paid</th>
+          <th>Paid At</th>
+          <th>Created At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ r[1] }}</td>
+          <td>{{ r[2] }}</td>
+          <td>{{ r[3] }}</td>
+          <td>{{ r[4] }}</td>
+          <td>{{ r[5] }}</td>
+          <td>{{ r[6] }}</td>
+          <td>{{ r[7] }}</td>
+          <td>{{ r[8] }}</td>
+          <td>
+            {% if r[9] %}
+              <span class="text-success fw-bold">Yes</span>
+            {% else %}
+              <span class="text-danger fw-bold">No</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r[10] %}
+              <span class="text-success fw-bold">Yes</span>
+            {% else %}
+              <span class="text-danger fw-bold">No</span>
+            {% endif %}
+          </td>
+          <td>{{ r[11] or '' }}</td>
+          <td>{{ r[12] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+
+      <tfoot>
+        <tr class="table-secondary fw-bold">
+          <td colspan="6" class="text-end">Totals:</td>
+          <td>{{ '%.2f' % (total_amount or 0) }}</td>
+          <td>{{ '%.2f' % (total_remaining or 0) }}</td>
+          <td>{{ vendor_summary }}</td>
+          <td colspan="4"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+{% endblock %}

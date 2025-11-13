@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Enter Marks — {{ exam.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3>Marks Entry — {{ exam.name }}</h3>
+    <div class="small text-muted">Class: {{ exam.class_id }} | Date: {{ exam.exam_date or '—' }} | Total: {{ exam.total_marks }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('exams.detail', exam_id=exam.id) }}" class="btn btn-outline-secondary">Back</a>
+    <a href="{{ url_for('exams.export_marks', exam_id=exam.id) }}" class="btn btn-outline-primary">Export CSV</a>
+    <a href="{{ url_for('exams.import_marks', exam_id=exam.id) }}" class="btn btn-outline-info">Import CSV</a>
+  </div>
+</div>
+
+{% if exam.locked %}
+<div class="alert alert-warning">This exam is <strong>locked</strong>. Only admin/principal can edit marks.</div>
+{% endif %}
+
+<form method="post">
+  {{ csrf_token() }}
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Student</th>
+          <th>Roll</th>
+          <th>Marks ( / {{ exam.total_marks }})</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        {% set em = existing_marks.get(s.id) %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ s.name }}</td>
+          <td>{{ s.roll_no or '—' }}</td>
+          <td style="width:150px;">
+            <input type="number" name="marks_{{ s.id }}" min="0" max="{{ exam.total_marks }}" class="form-control form-control-sm"
+                   value="{{ em and em.marks is not none and em.marks or '' }}" {% if exam.locked and not session.get('is_admin') and session.get('user_role')!='principal' %}disabled{% endif %}>
+          </td>
+          <td>
+            <input type="text" name="remark_{{ s.id }}" class="form-control form-control-sm" value="{{ em and em.remarks or '' }}" {% if exam.locked and not session.get('is_admin') and session.get('user_role')!='principal' %}disabled{% endif %}>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted">No students in this class</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-3 d-flex gap-2">
+    <button class="btn btn-success" {% if exam.locked and not session.get('is_admin') and session.get('user_role')!='principal' %}disabled{% endif %}>Save Marks</button>
+    <a href="{{ url_for('exams.detail', exam_id=exam.id) }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+
+{% endblock %}

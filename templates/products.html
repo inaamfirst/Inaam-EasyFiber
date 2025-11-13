@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-box-seam me-2"></i> Products
+        </h2>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('add_product') }}" class="btn btn-lg btn-primary shadow px-4">
+                <i class="bi bi-plus-lg me-1"></i> Add Product
+            </a>
+            <a href="{{ url_for('add_stock') }}" class="btn btn-lg btn-success shadow px-4">
+                <i class="bi bi-plus-square me-1"></i> Add Stock
+            </a>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="mb-3">
+        <input type="text" id="productSearch" class="form-control" placeholder="Search products...">
+    </div>
+
+    <!-- Table Container -->
+    <div class="card shadow border-0">
+        <div class="table-responsive">
+            <table id="productTable" class="table table-hover table-bordered align-middle mb-0">
+                <thead class="sticky-top">
+                    <tr>
+                        <th scope="col" data-column="0" class="sortable">ID</th>
+                        <th scope="col" data-column="1" class="sortable">SKU</th>
+                        <th scope="col" data-column="2" class="sortable">Company</th>
+                        <th scope="col" data-column="3" class="sortable">Name</th>
+                        <th scope="col" data-column="4" class="sortable text-end">Price</th>
+                        <th scope="col" data-column="5" class="sortable text-end">Stock</th>
+                        <th scope="col" data-column="6" class="sortable">Unit</th>
+                        <th scope="col" class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>{{ product.id }}</td>
+                        <td>{{ product.sku or product.code }}</td>
+                        <td>{{ product.company or "N/A" }}</td>
+                        <td>{{ product.name }}</td>
+                        <td class="text-end">{{ "%.2f"|format(product.price or 0) }}</td>
+                        <td class="text-end">{{ product.stock }}</td>
+                        <td>{{ product.unit or 'pcs' }}</td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                <a href="{{ url_for('edit_product', id=product.id) }}" class="btn btn-warning btn-sm text-dark action-btn">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                                <form action="{{ url_for('delete_product', id=product.id) }}" method="POST" onsubmit="return confirm('Delete this product?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm text-white action-btn">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox"></i> No products found.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+th.sortable {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+th.sortable.asc::after {
+    content: " ▲";
+    font-size: 0.8rem;
+}
+th.sortable:not(.asc)::after {
+    content: " ▼";
+    font-size: 0.8rem;
+}
+thead.sticky-top th {
+    background-color: #f8f9fa !important;
+}
+.table-hover tbody tr:hover td {
+    background-color: #f1f3f5;
+}
+#productSearch {
+    max-width: 300px;
+}
+.action-btn {
+    min-width: 70px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+.d-flex.gap-1 > * {
+    margin-bottom: 2px;
+}
+th.text-center:last-child,
+td.text-center:last-child {
+    width: 180px;
+    white-space: nowrap;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const table = document.getElementById("productTable");
+
+    function sortTable(columnIndex, isAsc) {
+        const rows = Array.from(table.tBodies[0].rows);
+        rows.sort((a, b) => {
+            let aText = a.cells[columnIndex].textContent.trim();
+            let bText = b.cells[columnIndex].textContent.trim();
+
+            let aNum = parseFloat(aText.replace(/,/g, ""));
+            let bNum = parseFloat(bText.replace(/,/g, ""));
+            if (!isNaN(aNum) && !isNaN(bNum)) {
+                return isAsc ? aNum - bNum : bNum - aNum;
+            }
+
+            return isAsc ? aText.localeCompare(bText) : bText.localeCompare(aText);
+        });
+        rows.forEach(row => table.tBodies[0].appendChild(row));
+    }
+
+    document.querySelectorAll("th.sortable").forEach(th => {
+        th.addEventListener("click", function() {
+            const colIndex = parseInt(th.getAttribute("data-column"));
+            const isAsc = th.classList.toggle("asc");
+            sortTable(colIndex, isAsc);
+        });
+    });
+
+    document.getElementById("productSearch").addEventListener("keyup", function() {
+        const filter = this.value.toLowerCase();
+        Array.from(table.tBodies[0].rows).forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(filter) ? "" : "none";
+        });
+    });
+});
+</script>
+{% endblock %}

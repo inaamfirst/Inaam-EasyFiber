@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Edit User{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="fw-bold mb-3">Edit User</h2>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input type="text" name="username" class="form-control" value="{{ user_data.username }}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Password (leave blank to keep current)</label>
+            <input type="password" name="password" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Role</label>
+            <select name="role" class="form-select" required>
+                <option value="admin" {% if user_data.role == 'admin' %}selected{% endif %}>Admin</option>
+                <option value="cashier" {% if user_data.role == 'cashier' %}selected{% endif %}>Cashier</option>
+                <option value="manager" {% if user_data.role == 'manager' %}selected{% endif %}>Manager</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-success">Save Changes</button>
+        <a href="{{ url_for('users') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

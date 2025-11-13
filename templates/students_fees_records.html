@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2>📅 Student Attendance</h2>
+
+  <!-- Filter Form -->
+  <form method="get" class="row g-3 mb-3">
+    <div class="col-md-3">
+      <select name="student_id" class="form-select">
+        <option value="">All Students</option>
+        {% for s in students %}
+          <option value="{{ s['id'] }}" {% if selected_student == s['id']|string %}selected{% endif %}>{{ s['name'] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="month" class="form-select">
+        <option value="">All Months</option>
+        {% for m in range(1,13) %}
+          <option value="{{ "%02d"|format(m) }}" {% if selected_month == "%02d"|format(m) %}selected{% endif %}>{{ "%02d"|format(m) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="year" class="form-select">
+        <option value="">All Years</option>
+        {% for y in years %}
+          <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{{ url_for('attendance_export_csv') }}" class="btn btn-success">Export CSV</a>
+    </div>
+  </form>
+
+  <!-- Add Attendance -->
+  <form action="{{ url_for('add_attendance') }}" method="POST" class="row g-3 mb-4">
+    {{ csrf_token() }}
+    <div class="col-md-3">
+      <label>Student</label>
+      <select name="student_id" class="form-select" required>
+        {% for s in students %}
+          <option value="{{ s['id'] }}">{{ s['name'] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label>Date</label>
+      <input type="date" name="date" class="form-control" required>
+    </div>
+    <div class="col-md-3">
+      <label>Status</label>
+      <select name="status" class="form-select" required>
+        <option value="Present">Present</option>
+        <option value="Absent">Absent</option>
+        <option value="Leave">Leave</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label>Remarks</label>
+      <input type="text" name="remarks" class="form-control">
+    </div>
+    <div class="col-md-12 mt-3">
+      <button type="submit" class="btn btn-success">Add Attendance</button>
+    </div>
+  </form>
+
+  <!-- Attendance Table -->
+  <table class="table table-bordered table-striped">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Student</th>
+        <th>Phone</th>
+        <th>Date</th>
+        <th>Status</th>
+        <th>Remarks</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in attendance_records %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ a['name'] }}</td>
+        <td>{{ a['phone'] }}</td>
+        <td>{{ a['date'] }}</td>
+        <td>
+          {% if a['status'] == 'Present' %}
+            <span class="badge bg-success">Present</span>
+          {% elif a['status'] == 'Absent' %}
+            <span class="badge bg-danger">Absent</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Leave</span>
+          {% endif %}
+        </td>
+        <td>{{ a['remarks'] or '' }}</td>
+        <td>
+          <form action="{{ url_for('delete_attendance', id=a['id']) }}" method="POST" onsubmit="return confirm('Delete this record?');">
+            {{ csrf_token() }}
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

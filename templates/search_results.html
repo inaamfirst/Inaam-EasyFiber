@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Search results for "{{ q }}"</h3>
+
+<h4>Products</h4>
+<ul>
+  {% for p in products %}
+    <li>{{ p.name }} ({{ p.code }})</li>
+  {% else %}
+    <li>No products</li>
+  {% endfor %}
+</ul>
+
+<h4>Customers</h4>
+<ul>
+  {% for c in customers %}
+    <li>{{ c.name }} - {{ c.phone }}</li>
+  {% else %}
+    <li>No customers</li>
+  {% endfor %}
+</ul>
+
+<h4>Invoices</h4>
+<ul>
+  {% for i in invoices %}
+    <li>{{ i.invoice_number }} - {{ i.customer_name }} - {{ i.date }}</li>
+  {% else %}
+    <li>No invoices</li>
+  {% endfor %}
+</ul>
+{% endblock %}

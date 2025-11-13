@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Stock Report{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Stock Report (Summary)</h3>
+        <div class="btn-group">
+            <a href="{{ url_for('stock_balance') }}" class="btn btn-info">Current Stock</a>
+            <a href="{{ url_for('stock_movements') }}" class="btn btn-secondary">Stock Movements</a>
+            <a href="{{ url_for('add_stock') }}" class="btn btn-warning">Add Stock</a>
+            <a href="{{ url_for('stock_report_export_csv', product=product_query, from=date_from, to=date_to) }}" class="btn btn-success">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+            </a>
+            <a href="{{ url_for('stock_report_export_pdf', product=product_query, from=date_from, to=date_to) }}" class="btn btn-danger">
+                <i class="bi bi-file-earmark-pdf"></i> Export PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <form method="get" class="mb-3 row g-2">
+        <div class="col-md-4">
+            <input type="text" class="form-control" name="product" 
+                   placeholder="Product name or SKU" 
+                   value="{{ product_query }}">
+        </div>
+        <div class="col-md-3">
+            <input type="date" class="form-control" name="from" value="{{ date_from }}">
+        </div>
+        <div class="col-md-3">
+            <input type="date" class="form-control" name="to" value="{{ date_to }}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel"></i> Filter
+            </button>
+        </div>
+    </form>
+
+    <!-- Summary Report Table -->
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped mt-3">
+            <thead class="table-light">
+                <tr>
+                    <th>SKU</th>
+                    <th>Product Name</th>
+                    <th>Total Movement</th>
+                    <th>First Movement</th>
+                    <th>Last Movement</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr>
+                    <td>{{ r.sku or r.product_code }}</td>
+                    <td>{{ r.name }}</td>
+                    <td>{{ r.total_movement }}</td>
+                    <td>{{ r.first_movement or "-" }}</td>
+                    <td>{{ r.last_movement or "-" }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No records found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

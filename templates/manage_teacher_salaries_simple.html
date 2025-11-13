@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Manage Teacher Salaries{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Manage Teacher Salaries</h2>
+
+  <div class="card p-3 mb-3">
+    <form method="post" action="{{ url_for('manage_teacher_salaries') }}" class="row g-2 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-4">
+        <label class="form-label">Teacher</label>
+        <select name="teacher_id" class="form-select">
+          {% for t in teachers %}
+            <option value="{{ t.id }}" {% if pre_teacher and (pre_teacher|int)==t.id %}selected{% endif %}>{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Month</label>
+        <input name="month" class="form-control" value="{{ pre_month }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Year</label>
+        <input name="year" class="form-control" value="{{ pre_year }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Amount</label>
+        <input name="amount" type="number" step="0.01" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Paid?</label>
+        <input name="paid" type="checkbox" class="form-check-input mt-2">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Paid Date</label>
+        <input name="paid_date" type="date" class="form-control" value="{{ today }}">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Remarks</label>
+        <input name="remarks" class="form-control">
+      </div>
+
+      <div class="col-12 mt-2">
+        <button class="btn btn-primary">Add Salary</button>
+        <a href="{{ url_for('teacher_salaries') }}" class="btn btn-outline-secondary">View All Salaries</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered">
+      <thead>
+        <tr>
+          <th>Teacher</th>
+          <th>Last Month</th>
+          <th>Last Year</th>
+          <th>Amount</th>
+          <th>Paid Date</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in teachers_summary %}
+        <tr>
+          <td>{{ t.name }}</td>
+          <td>{{ t.last_month or '-' }}</td>
+          <td>{{ t.last_year or '-' }}</td>
+          <td>{{ "%.2f"|format(t.last_amount or 0) }}</td>
+          <td>{{ t.last_paid_date or '-' }}</td>
+          <td>
+            {% if t.last_paid %}<span class="badge bg-success">Paid</span>{% else %}<span class="badge bg-danger">Unpaid</span>{% endif %}
+          </td>
+          <td>
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('manage_teacher_salaries') }}?teacher_id={{ t.teacher_id }}">Open</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

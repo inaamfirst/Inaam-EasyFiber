@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Fees Summary{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Fees Summary - {{ current_month }}/{{ current_year }}</h2>
+    <div class="row">
+
+        <!-- Paid Customers -->
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-success shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Paid Customers</h5>
+                    <p class="card-text display-5">{{ paid_customers_count }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Fees Collected -->
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-primary shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Total Fees Collected (Rs.)</h5>
+                    <p class="card-text display-5">{{ total_collected | round(2) }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vendor Payments -->
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-warning shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Paid to Vendors (Rs.)</h5>
+                    <p class="card-text display-5">{{ vendor_total | round(2) }}</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

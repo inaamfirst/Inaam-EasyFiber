@@ -1,0 +1,30 @@
+{# templates/mobile/customers_list.html #}
+{% extends 'base_mobile.html' %}
+
+{% block title %}Customers - Mobile{% endblock %}
+
+{% block content %}
+<section class="mobile-section" aria-labelledby="custs-title">
+  <h2 id="custs-title" class="mobile-title">Customers</h2>
+
+  <div class="actions" style="margin-bottom:10px;">
+    <a class="btn-primary" href="{{ safe_url_for('add_customer') }}">+ Add customer</a>
+  </div>
+
+  {% if customers %}
+    <div class="list">
+      {% for c in customers %}
+        <a class="list-item" href="{{ safe_url_for('view_customer', cid=c.id) }}">
+          <div>
+            <div class="line1">{{ c.name }}</div>
+            <div class="muted small">{{ c.phone or '' }} {{ c.address and ('· ' ~ c.address) or '' }}</div>
+          </div>
+          <div class="muted small">Since {{ c.created_at | default('') }}</div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">No customers yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

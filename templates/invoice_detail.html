@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Invoice #{{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Invoice #{{ invoice.invoice_number }}</h2>
+        <a href="{{ url_for('invoices') }}" class="btn btn-secondary">Back</a>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <p><strong>Customer:</strong> {{ invoice.customer_name }}</p>
+            <p><strong>Date:</strong> {{ invoice.date }}</p>
+            <p><strong>Total:</strong> {{ "%.2f"|format(invoice.total) }}</p>
+        </div>
+    </div>
+
+    <!-- Invoice Items -->
+    <h4>Items</h4>
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th>Code</th>
+                    <th class="text-end">Qty</th>
+                    <th>Unit</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.product_code }}</td>
+                    <td class="text-end">{{ item.quantity }}</td>
+                    <td>{{ item.unit }}</td>
+                    <td class="text-end">{{ "%.2f"|format(item.unit_price) }}</td>
+                    <td class="text-end">{{ "%.2f"|format(item.quantity * item.unit_price) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Returns Linked -->
+    <h4>Returns</h4>
+    {% if returns %}
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Reason</th>
+                    <th class="text-end">Total Refund</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in returns %}
+                <tr>
+                    <td>#{{ r.id }}</td>
+                    <td>{{ r.date }}</td>
+                    <td>{{ r.reason }}</td>
+                    <td class="text-end">{{ "%.2f"|format(r.total_refund or 0) }}</td>
+                    <td>
+                        <a href="{{ url_for('view_return', return_id=r.id) }}" class="btn btn-sm btn-primary">
+                            View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">No returns recorded for this invoice.</div>
+    {% endif %}
+
+    <a href="{{ url_for('add_return', invoice_id=invoice.id) }}" class="btn btn-warning">
+        Record Return
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Invoice {{ invoice.invoice_number }}</title>
+    <style>
+        body { font-family: monospace; font-size: 12px; }
+        .center { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 2px; text-align: left; }
+        th { border-bottom: 1px solid #000; }
+        .totals td { padding: 2px; }
+        .right { text-align: right; }
+    </style>
+</head>
+<body>
+    <div class="center">
+        <h3>{{ company_name }}</h3>
+        <p>{{ company_address }}</p>
+        <p>{{ company_phone }}</p>
+        <p>Invoice #: {{ invoice.invoice_number }}</p>
+        <p>Date: {{ invoice.date }}</p>
+    </div>
+
+    <p>
+        Customer: {{ customer.name }}<br>
+        Phone: {{ customer.phone }}<br>
+        Address: {{ customer.address }}
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Disc%</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.product_name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ "%.2f"|format(item.price) }}</td>
+                <td>{{ "%.0f"|format(item.line_discount) }}</td>
+                <td class="right">{{ "%.2f"|format(item.amount) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="totals">
+        <tr><td>Subtotal:</td><td class="right">{{ "%.2f"|format(invoice.subtotal) }}</td></tr>
+        <tr><td>Tax:</td><td class="right">{{ "%.2f"|format(invoice.tax) }}</td></tr>
+        <tr><td>Discount:</td><td class="right">{{ "%.2f"|format(invoice.discount) }}</td></tr>
+        <tr><td><strong>Total:</strong></td><td class="right"><strong>{{ "%.2f"|format(invoice.total) }}</strong></td></tr>
+    </table>
+    <p class="center">________________________</p>
+    <p class="center">Please keep this bill for return or any complain</p>
+
+    <div style="text-align:center; font-size:12px; margin-top:20px;">
+    -------------------------------- <br>
+|     Thank you for shopping! |<br>
+    --------------------------------
+</div>
+
+    <script>
+        window.onload = function() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

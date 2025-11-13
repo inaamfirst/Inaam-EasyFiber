@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Import Products{% endblock %}
+{% block content %}
+<h3>Import Products (CSV)</h3>
+<form method="post" enctype="multipart/form-data">
+    {{ csrf_token() }}
+    {{ csrf_token() }}
+    <input type="file" name="file" accept=".csv" required><br><br>
+    <button type="submit">Upload</button>
+</form>
+<p>CSV header example: code,name,description,price,stock</p>
+{% endblock %}

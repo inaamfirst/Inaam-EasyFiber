@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Invoices{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Invoices</h2>
+
+    <!-- Search Form -->
+    <form method="get" action="{{ url_for('invoices') }}" class="row g-2 mb-3">
+        <div class="col-md-3">
+            <input type="text" name="q" class="form-control" placeholder="Search invoice..." value="{{ request.args.get('q', '') }}">
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="from" class="form-control" value="{{ request.args.get('from', '') }}">
+        </div>
+        <div class="col-md-2">
+            <input type="date" name="to" class="form-control" value="{{ request.args.get('to', '') }}">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+        <div class="col-md-3 text-end">
+            <a href="{{ url_for('create_invoice') }}" class="btn btn-success">+ New Invoice</a>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Invoice #</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Payment Type</th>
+                        <th>Total</th>
+                        <th>Paid</th>
+                        <th>Balance</th>
+                        <th>Created By</th> <!-- 👈 NEW -->
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for inv in invoices %}
+                <tr>
+                    <td>{{ loop.index + (page-1)*20 }}</td>
+                    <td>{{ inv.invoice_number }}</td>
+                    <td>{{ inv.date }}</td>
+                    <td>{{ inv.customer_name }}</td>
+                    <td>{{ inv.payment_type or 'Cash' }}</td>
+                    <td>{{ "%.2f"|format(inv.total or 0) }}</td>
+                    <td>{{ "%.2f"|format(inv.amount_paid or 0) }}</td>
+                    <td>{{ "%.2f"|format(inv.balance_due or (inv.total - (inv.amount_paid or 0)) ) }}</td>
+                    <td>{{ inv.created_by_name or '-' }}</td> <!-- 👈 NEW -->
+                    <td>
+                        <a href="{{ url_for('view_invoice', invoice_id=inv.id) }}" class="btn btn-sm btn-info">View</a>
+                        <a href="{{ url_for('edit_invoice', invoice_id=inv.id) }}" class="btn btn-sm btn-warning">Edit</a>
+
+                        <form action="{{ url_for('delete_invoice', invoice_id=inv.id) }}" method="post" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Are you sure you want to delete this invoice?')">
+                                Delete
+                            </button>
+                        </form>
+
+                        <a href="{{ url_for('invoice_print', invoice_id=inv.id, layout='thermal') }}" target="_blank" class="btn btn-sm btn-secondary">Print (Thermal)</a>
+                        <a href="{{ url_for('invoice_print', invoice_id=inv.id, layout='a4') }}" target="_blank" class="btn btn-sm btn-secondary">Print (A4)</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="10" class="text-center text-muted">No invoices found.</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if pages > 1 %}
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            {% for p in range(1, pages+1) %}
+            <li class="page-item {% if p == page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('invoices', page=p, q=request.args.get('q',''), from=request.args.get('from',''), to=request.args.get('to','')) }}">{{ p }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{# templates/mobile/fee_create.html #}
+{% extends 'base_mobile.html' %}
+
+{% block title %}Create Fee - Mobile{% endblock %}
+
+{% block content %}
+<section class="mobile-section" aria-labelledby="create-fee-title">
+  <h2 id="create-fee-title" class="mobile-title">Create Fee / Invoice</h2>
+
+  <form method="post" action="{{ safe_url_for('create_invoice') }}" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label">Customer</label>
+    <select name="customer_id" required>
+      <option value="">Select</option>
+      {% for c in customers %}
+        <option value="{{ c.id }}">{{ c.name }}{% if c.phone %} — {{ c.phone }}{% endif %}</option>
+      {% endfor %}
+    </select>
+
+    <label class="form-label">Description</label>
+    <input name="description" type="text" placeholder="One-line description" />
+
+    <label class="form-label">Amount</label>
+    <input name="amount" type="number" step="0.01" min="0" required />
+
+    <label class="form-label">Payment type</label>
+    <select name="payment_type">
+      <option value="cash">Cash</option>
+      <option value="credit">Credit</option>
+    </select>
+
+    <div class="btns" style="margin-top:12px;">
+      <button type="submit" class="btn-primary">Create</button>
+      <a class="btn-ghost" href="{{ safe_url_for('fees_page') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

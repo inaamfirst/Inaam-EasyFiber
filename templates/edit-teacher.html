@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Edit Teacher{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Edit Teacher</h2>
+  <form method="POST" action="{{ url_for('edit_teacher', teacher_id=teacher.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label>Name</label>
+      <input type="text" name="name" value="{{ teacher.name }}" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label>Subject</label>
+      <input type="text" name="subject" value="{{ teacher.subject }}" class="form-control">
+    </div>
+    <div class="mb-3">
+      <label>Phone</label>
+      <input type="text" name="phone" value="{{ teacher.phone }}" class="form-control">
+    </div>
+    <div class="mb-3">
+      <label>Address</label>
+      <textarea name="address" class="form-control">{{ teacher.address }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Update</button>
+    <a href="{{ url_for('teachers') }}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

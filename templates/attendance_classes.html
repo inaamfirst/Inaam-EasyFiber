@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h2>Classes — Attendance</h2>
+    <a href="{{ url_for('add_class') }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus"></i> Add New Class
+    </a>
+  </div>
+
+  {% if classes %}
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+      <thead class="table-light">
+        <tr>
+          <th style="width:60px;">#</th>
+          <th>Class Name</th>
+          <th style="width:200px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in classes %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ c['name'] }}</td>
+          <td>
+            <a href="{{ url_for('attendance_class_view', class_id=c['id']) }}" class="btn btn-outline-primary btn-sm">
+              Take Attendance
+            </a>
+            <a href="{{ url_for('attendance_export_class', class_id=c['id']) }}" class="btn btn-outline-success btn-sm">
+              Export CSV
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="alert alert-info text-center">
+    No classes found. Please add a class to begin taking attendance.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

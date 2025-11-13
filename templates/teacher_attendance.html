@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Teacher Attendance{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Teacher Attendance</h2>
+
+  <div class="card mb-3 p-3">
+    <form method="get" action="{{ url_for('teacher_attendance') }}" class="row g-2 align-items-end">
+
+      <div class="col-auto">
+        <label class="form-label small">Teacher</label>
+        <select name="teacher_id" class="form-select form-select-sm">
+          <option value="all" {% if selected_teacher == 'all' %}selected{% endif %}>All teachers</option>
+          {% for t in teachers %}
+            <option value="{{ t['id'] }}" {% if selected_teacher == (t['id']|string) %}selected{% endif %}>{{ t['name'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-auto">
+        <label class="form-label small">Period</label>
+        <select name="period" id="periodSelect" class="form-select form-select-sm">
+          <option value="this_month" {% if period == 'this_month' %}selected{% endif %}>This month</option>
+          <option value="last_6_months" {% if period == 'last_6_months' %}selected{% endif %}>Last 6 months</option>
+          <option value="month_year" {% if period == 'month_year' %}selected{% endif %}>Specific month &amp; year</option>
+        </select>
+      </div>
+
+      <div id="monthYearInputs" class="col-auto" style="display: none;">
+        <label class="form-label small">Month</label>
+        <select name="month" class="form-select form-select-sm">
+          {% for m in range(1,13) %}
+            <option value="{{ m }}" {% if selected_month and (selected_month|int) == m %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div id="yearInput" class="col-auto" style="display: none;">
+        <label class="form-label small">Year</label>
+        <input name="year" type="number" min="2000" max="2100" class="form-control form-control-sm" value="{{ selected_year or '' }}">
+      </div>
+
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+        <a href="{{ url_for('teacher_attendance') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+
+      <div class="col-auto ms-auto text-end">
+        <a href="{{ url_for('teacher_attendance_export_csv') }}" class="btn btn-outline-success btn-sm">Export CSV</a>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm">
+      <thead>
+        <tr>
+          <th style="width:120px">Date</th>
+          <th>Teacher</th>
+          <th style="width:110px">Status</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if attendance %}
+          {% for a in attendance %}
+          <tr>
+            <td>{{ a['date'] }}</td>
+            <td>{{ a['name'] }}</td>
+            <td>{{ a['status'] or '-' }}</td>
+            <td>{{ a['remarks'] or '-' }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="4" class="text-center">No attendance records found.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card mt-3 p-3">
+    <div class="row">
+      <div class="col-md-6">
+        <strong>Summary</strong>
+        <ul class="list-unstyled mb-0">
+          <li>Present: {{ counts['Present'] }}</li>
+          <li>Absent: {{ counts['Absent'] }}</li>
+          <li>Late: {{ counts['Late'] }}</li>
+          <li>Leave: {{ counts['Leave'] }}</li>
+          <li>Other / Unknown: {{ counts['Other'] }}</li>
+        </ul>
+      </div>
+      <div class="col-md-6 text-end">
+        <strong>Total records: {{ total }}</strong>
+        <div class="small text-muted">Showing from <code>{{ start }}</code> to <code>{{ end }}</code></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updateMonthYearVisibility() {
+    const period = document.getElementById('periodSelect').value;
+    const my = document.getElementById('monthYearInputs');
+    const y = document.getElementById('yearInput');
+    if (period === 'month_year') {
+      my.style.display = 'inline-block';
+      y.style.display = 'inline-block';
+    } else {
+      my.style.display = 'none';
+      y.style.display = 'none';
+    }
+  }
+  document.getElementById('periodSelect').addEventListener('change', updateMonthYearVisibility);
+  // run on page load
+  updateMonthYearVisibility();
+</script>
+{% endblock %}

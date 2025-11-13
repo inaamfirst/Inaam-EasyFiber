@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Report Cards{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h3 class="mb-4">📚 Report Cards</h3>
+
+    <div class="card shadow p-4 mb-4">
+        <h5>Select a Student</h5>
+        <form method="get" action="">
+            <select class="form-select" id="studentSelect" onchange="if(this.value) window.location.href='/report_cards/view/' + this.value;">
+                <option value="">-- Choose Student --</option>
+                {% for s in students %}
+                <option value="{{ s.id }}">{{ s.name }} — Class {{ s.class }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="card shadow p-4">
+        <h5>View by Class</h5>
+        <form method="get" action="">
+            <select class="form-select" id="classSelect" onchange="if(this.value) window.location.href='/report_cards/class/' + this.value;">
+                <option value="">-- Choose Class --</option>
+                {% for c in classes %}
+                <option value="{{ c.class }}">{{ c.class }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="120" viewBox="0 0 460 120">
+<g transform="translate(12,12)">
+<path d="M48 6 C30 6, 12 18, 12 40 C12 66, 48 82, 48 82 C48 82, 84 66, 84 40 C84 18, 66 6, 48 6 Z" fill="#0B4F6C" />
+<path d="M48 18 C36 18, 24 26, 24 40 C24 58, 48 70, 48 70 C48 70, 72 58, 72 40 C72 26, 60 18, 48 18 Z" fill="#2AB7CA" opacity="0.95" />
+<rect x="38" y="46" width="20" height="6" rx="2" fill="#F6C85F" />
+</g>
+
+
+<text x="132" y="52" font-family="Inter, Arial, sans-serif" font-size="36" font-weight="700" fill="#1F2933">Inaam</text>
+<text x="132" y="82" font-family="Inter, Arial, sans-serif" font-size="18" fill="#0B4F6C">SchoolEasy</text>
+</svg>

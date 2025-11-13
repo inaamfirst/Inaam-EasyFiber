@@ -1,0 +1,27 @@
+<h3>Products Bought (after returns)</h3>
+<table class="table">
+  <thead>
+    <tr>
+      <th>Product</th>
+      <th>Net Qty</th>
+      <th>Return</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in products_bought %}
+      <tr>
+        <td>{{ p['name'] }}</td>
+        <td>{{ p['net_qty'] }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('return_product', cid=student['id']) }}">
+            <input type="hidden" name="product_id" value="{{ p['id'] }}">
+            <input type="number" name="qty" min="1" max="{{ p['net_qty'] }}" required>
+            <button type="submit">Return</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3">No products bought yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>

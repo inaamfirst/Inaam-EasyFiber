@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Attendance History{% endblock %}
+{% block content %}
+<div class="card shadow-sm p-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h3 class="mb-0 text-success">Attendance History</h3>
+    <div>
+      <a class="btn btn-outline-success btn-sm"
+         href="{{ url_for('attendance_history_export_csv') }}?{{ base_query }}">Export CSV</a>
+    </div>
+  </div>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+      <label class="form-label small">Class</label>
+      <select name="class_id" class="form-select">
+        <option value="">All classes</option>
+        {% for c in classes %}
+          <option value="{{ c.id }}" {% if filters.class_id == (c.id|string) %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Student</label>
+      <select name="student_id" class="form-select">
+        <option value="">All students</option>
+        {% for s in students %}
+          <option value="{{ s.id }}" {% if filters.student_id == (s.id|string) %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Status</label>
+      <select name="status" class="form-select">
+        <option value="">All</option>
+        <option value="Present" {% if filters.status=='Present' %}selected{% endif %}>Present</option>
+        <option value="Absent" {% if filters.status=='Absent' %}selected{% endif %}>Absent</option>
+        <option value="Late" {% if filters.status=='Late' %}selected{% endif %}>Late</option>
+        <option value="Leave" {% if filters.status=='Leave' %}selected{% endif %}>Leave</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">From</label>
+      <input type="date" name="date_from" class="form-control" value="{{ filters.date_from }}">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">To</label>
+      <input type="date" name="date_to" class="form-control" value="{{ filters.date_to }}">
+    </div>
+
+    <div class="col-12 mt-2">
+      <button class="btn btn-primary btn-sm" type="submit">Apply filters</button>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('attendance_history') }}">Reset</a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Date</th>
+          <th>Class</th>
+          <th>Student</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ loop.index + ((filters.page|int - 1) * (filters.per_page|int)) }}</td>
+          <td>{{ r.date }}</td>
+          <td>{{ r.class_name or '-' }}</td>
+          <td>{{ r.student_name }}</td>
+          <td>{{ r.student_phone or '-' }}</td>
+          <td>
+            {% if r.status == 'Present' %}
+              <span class="badge bg-success">Present</span>
+            {% elif r.status == 'Absent' %}
+              <span class="badge bg-danger">Absent</span>
+            {% elif r.status == 'Late' %}
+              <span class="badge bg-warning text-dark">Late</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ r.status }}</span>
+            {% endif %}
+          </td>
+          <td>{{ r.remarks or '' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted">No attendance records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="text-muted">Total: {{ total }} records</div>
+
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% set prev_page = filters.page|int - 1 %}
+        {% set next_page = filters.page|int + 1 %}
+        <li class="page-item {% if filters.page|int <= 1 %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('attendance_history') }}?{{ base_query }}&page=1">« First</a>
+        </li>
+        <li class="page-item {% if filters.page|int <= 1 %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('attendance_history') }}?{{ base_query }}&page={{ prev_page }}">‹ Prev</a>
+        </li>
+        <li class="page-item disabled"><span class="page-link">Page {{ filters.page }}/{{ total_pages }}</span></li>
+        <li class="page-item {% if filters.page|int >= total_pages %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('attendance_history') }}?{{ base_query }}&page={{ next_page }}">Next ›</a>
+        </li>
+        <li class="page-item {% if filters.page|int >= total_pages %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('attendance_history') }}?{{ base_query }}&page={{ total_pages }}">Last »</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+{% endblock %}

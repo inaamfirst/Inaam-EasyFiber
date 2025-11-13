@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Teacher Detail{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2>{{ teacher.name }}</h2>
+  <p><strong>Subject:</strong> {{ teacher.subject }}</p>
+  <p><strong>Phone:</strong> {{ teacher.phone }}</p>
+  <p><strong>Address:</strong> {{ teacher.address }}</p>
+
+  <hr>
+  <a href="{{ url_for('edit_teacher', teacher_id=teacher.id) }}" class="btn btn-warning">Edit</a>
+  <a href="{{ url_for('teacher_salaries') }}" class="btn btn-info">Salaries</a>
+  <a href="{{ url_for('teacher_attendance') }}" class="btn btn-success">Attendance</a>
+  <a href="{{ url_for('teachers') }}" class="btn btn-secondary">Back</a>
+</div>
+{% endblock %}

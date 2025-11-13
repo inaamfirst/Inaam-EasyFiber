@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Invoice Return #{{ ret.id }}</h2>
+  <p><strong>Invoice:</strong> #{{ ret.invoice_id }}</p>
+  <p><strong>Customer:</strong> {{ ret.customer_name }}</p>
+  <p><strong>Reason:</strong> {{ ret.reason }}</p>
+  <p><strong>Date:</strong> {{ ret.created_at }}</p>
+  <p><strong>Created By:</strong> {{ ret.created_by }}</p>
+
+  <h5>Returned Items</h5>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Code</th>
+        <th>Returned Qty</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for i in items %}
+      <tr>
+        <td>{{ i.product_name }}</td>
+        <td>{{ i.product_code }}</td>
+        <td>{{ i.quantity }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <a href="{{ url_for('invoice_returns') }}" class="btn btn-secondary">Back</a>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{# templates/mobile/customer_view.html #}
+{% extends 'base_mobile.html' %}
+
+{% block title %}{{ customer.name }}{% endblock %}
+
+{% block content %}
+<section class="mobile-section" aria-labelledby="cust-title">
+  <h2 id="cust-title" class="mobile-title">{{ customer.name }}</h2>
+
+  <div class="card">
+    <div class="muted small">Phone</div>
+    <div>{{ customer.phone }}</div>
+    <div class="muted small mt-2">Address</div>
+    <div>{{ customer.address }}</div>
+  </div>
+
+  <div class="card mt-10">
+    <div class="muted small mb-2">Invoices</div>
+    {% if invoices %}
+      <ul class="mini-list">
+        {% for inv in invoices %}
+          <li>
+            <a class="mini-row" href="{{ safe_url_for('view_invoice', id=inv.id) }}">
+              <div>{{ inv.invoice_number or ('#' ~ inv.id) }}</div>
+              <div class="muted small">{{ inv.date }}</div>
+              <div class="amount">{{ inv.total | money }}</div>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No invoices</p>
+    {% endif %}
+  </div>
+
+  <div class="card mt-10">
+    <div class="muted small mb-2">Payments / Make payment</div>
+    <form method="post" action="{{ safe_url_for('view_customer', cid=customer.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label">Amount</label>
+      <input name="amount" type="number" step="0.01" min="0.01" required />
+      <label class="form-label">Apply to invoice (optional)</label>
+      <select name="invoice_id">
+        <option value="cash">Cash (not tied)</option>
+        {% for inv in invoices %}
+          <option value="{{ inv.id }}">{{ inv.invoice_number or ('#' ~ inv.id) }} — {{ inv.balance_due | default(inv.total) | money }}</option>
+        {% endfor %}
+      </select>
+      <div class="btns" style="margin-top:8px;">
+        <button type="submit" class="btn-primary">Record payment</button>
+        <a class="btn-ghost" href="{{ safe_url_for('customers') }}">Back</a>
+      </div>
+    </form>
+  </div>
+
+  <div style="margin-top:12px;">
+    <a class="btn-ghost" href="{{ safe_url_for('edit_customer', cid=customer.id) }}">Edit customer</a>
+    <form method="post" action="{{ safe_url_for('delete_customer', cid=customer.id) }}" style="display:inline-block">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn-link danger" type="submit" onclick="return confirm('Delete this customer?')">Delete</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

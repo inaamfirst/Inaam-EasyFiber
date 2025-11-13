@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Add Teacher Salary{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Add Teacher Salary</h2>
+
+  <form method="post" action="{{ url_for('add_teacher_salary') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-2">
+      <div class="col-md-6">
+        <label class="form-label">Teacher</label>
+        <select name="teacher_id" class="form-select" required>
+          <option value="">-- choose --</option>
+          {% for t in teachers %}
+            <option value="{{ t.id }}">{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Amount</label>
+        <input name="amount" type="number" step="0.01" class="form-control" required>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Remarks</label>
+        <input name="remarks" class="form-control" placeholder="Optional">
+      </div>
+
+      <div class="col-12 mt-2">
+        <button class="btn btn-primary">Save Salary</button>
+        <a href="{{ url_for('teacher_salaries') }}" class="btn btn-outline-secondary">Back</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Add New User</h2>
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    
+    <label>Username:</label><br>
+    <input type="text" name="username" required><br><br>
+    
+    <label>Password:</label><br>
+    <input type="password" name="password" required><br><br>
+    
+    <label>Role:</label><br>
+    <select name="role" required>
+        <option value="admin">Admin</option>
+        <option value="cashier">Cashier</option>
+        <option value="manager">Manager</option>
+    </select><br><br>
+    
+    <button type="submit">Add User</button>
+</form>
+{% endblock %}

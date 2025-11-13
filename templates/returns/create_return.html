@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Create Return from Invoice{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">Create Return (by Invoice)</h4>
+    </div>
+    <div class="card-body">
+      <!-- Invoice dropdown -->
+      <form method="get" action="{{ url_for('create_return') }}" class="mb-3 row g-2 align-items-center">
+        <div class="col-auto">
+          <label for="invoice_id" class="form-label">Select Invoice</label>
+          <select id="invoice_id" name="invoice_id" class="form-select" onchange="this.form.submit()">
+            <option value="">-- choose invoice --</option>
+            {% for inv in invoices %}
+              <option value="{{ inv.id }}" {% if selected_invoice and selected_invoice.id == inv.id %}selected{% endif %}>
+                {{ inv.invoice_number }}{% if inv.customer_name %} — {{ inv.customer_name }}{% endif %} ({{ inv.date }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </form>
+
+      {% if selected_invoice %}
+        <form method="post" action="{{ url_for('create_return') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token_value }}">
+          <input type="hidden" name="invoice_id" value="{{ selected_invoice.id }}">
+
+          <p>
+            <strong>Invoice:</strong> {{ selected_invoice.invoice_number }}
+            {% if selected_invoice.customer_id %} — Customer ID: {{ selected_invoice.customer_id }}{% endif %}
+          </p>
+
+          <div class="mb-3">
+            <label class="form-label">Common Reason (optional)</label>
+            <input type="text" name="reason" class="form-control" placeholder="e.g. damaged / wrong item">
+          </div>
+
+          <table class="table table-sm table-bordered">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Product</th>
+                <th>Sold Qty</th>
+                <th>Unit Price</th>
+                <th>Discount %</th>
+                <th>Return Qty</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for it in invoice_items %}
+                <tr>
+                  <td>{{ loop.index }}</td>
+                  <td>{{ it.product_name or ('Product #' ~ it.product_id) }}</td>
+                  <td>{{ it.sold_qty }}</td>
+                  <td>{{ it.unit_price | money }}</td>
+                  <td>{{ it.line_discount }}</td>
+                  <td style="width:140px;">
+                    <input type="number" min="0" max="{{ it.sold_qty }}" name="return_qty_{{ it.ii_id }}" value="0"
+                           class="form-control form-control-sm">
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-success" type="submit">Record Return(s)</button>
+            <a class="btn btn-secondary" href="{{ url_for('list_returns') }}">Cancel</a>
+          </div>
+        </form>
+      {% else %}
+        <div class="alert alert-info">
+          Select an invoice above to open its items and create return(s).
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

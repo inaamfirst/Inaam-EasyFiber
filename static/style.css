@@ -1,0 +1,245 @@
+/* ===== Global ===== */
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    background: #f7f9fc;
+    color: #333;
+}
+
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* ===== Header ===== */
+header {
+    background: #2d3e50;
+    color: white;
+    padding: 1rem 0;
+}
+header h1 {
+    margin: 0;
+}
+header nav {
+    margin-top: 0.5rem;
+}
+header nav a {
+    color: white;
+    text-decoration: none;
+    margin-right: 15px;
+    padding: 6px 12px;
+    border-radius: 4px;
+}
+header nav a:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+header nav .btn-primary {
+    background: #ff9800;
+    color: white;
+}
+header nav .btn-primary:hover {
+    background: #e68900;
+}
+
+/* ===== Footer ===== */
+footer {
+    background: #2d3e50;
+    color: white;
+    text-align: center;
+    padding: 0.8rem 0;
+    margin-top: 2rem;
+}
+
+/* ===== Alerts ===== */
+.alerts {
+    margin: 1rem 0;
+}
+.alert {
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 5px;
+}
+.alert.success {
+    background: #c8e6c9;
+}
+.alert.error {
+    background: #ffcdd2;
+}
+
+/* ===== Cards ===== */
+.cards {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+.card {
+    background: white;
+    flex: 1;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.card h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: #555;
+}
+.card .count {
+    font-size: 2rem;
+    margin-top: 0.5rem;
+    font-weight: bold;
+    color: #2d3e50;
+}
+
+/* ===== Table ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+th {
+    background: #f0f0f0;
+    text-align: left;
+}
+
+/* ===== Forms ===== */
+form {
+    background: white;
+    padding: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    max-width: 500px;
+}
+input, select, textarea, button {
+    width: 100%;
+    padding: 8px;
+    margin: 6px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+button {
+    background: #2d3e50;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+button:hover {
+    background: #1b2735;
+}
+
+/* Error page styles */
+.error-page {
+    text-align: center;
+    margin: 50px auto;
+    padding: 20px;
+    max-width: 600px;
+    background: #fff8f0;
+    border: 1px solid #f5c6cb;
+    border-radius: 8px;
+    box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+}
+
+.error-page h2 {
+    color: #d9534f;
+    font-size: 2rem;
+}
+
+.error-page p {
+    font-size: 1.1rem;
+    color: #555;
+}
+
+/* Qty + Unit inline */
+.qty-unit-wrapper {
+    display: flex;
+    gap: 5px;
+}
+
+.qty-unit-wrapper input {
+    flex: 1;
+}
+
+.qty-unit-wrapper select {
+    flex: 1;
+}
+
+
+/* Make table cells adjust to content */
+#items-table td {
+    max-width: none;
+    white-space: nowrap; /* prevents breaking mid-word */
+}
+
+/* Inputs auto-expand with content */
+#items-table input[type="number"],
+#items-table select {
+    width: 100%; /* take full cell width */
+    min-width: 80px; /* default minimum */
+    box-sizing: border-box;
+}
+
+/* Optional: make long dropdowns scrollable horizontally */
+.select2-container--default .select2-selection--single {
+    white-space: normal !important;
+}
+
+/* Make Select2 dropdown show full text and wrap */
+.select2-container--default .select2-results__option {
+    white-space: normal !important;
+}
+
+.select2-container--default .select2-selection--single {
+    white-space: normal !important;
+    text-overflow: unset !important;
+}
+
+/* Make Select2 dropdown show full text and wrap */
+.select2-container--default .select2-results__option {
+    white-space: normal !important;
+}
+
+.select2-container--default .select2-selection--single {
+    white-space: normal !important;
+    text-overflow: unset !important;
+}
+
+/* ===== Items Table Adjustments ===== */
+#items-table th:nth-child(1),
+#items-table td:nth-child(1) {
+    width: 35%; /* Product column wider */
+}
+
+#items-table th:nth-child(3),
+#items-table td:nth-child(3) {
+    width: 20%; /* Unit Price column wider */
+}
+
+/* Qty column auto-size */
+#items-table th:nth-child(2),
+#items-table td:nth-child(2) {
+    width: 20%;
+}
+
+/* Total column */
+#items-table th:nth-child(4),
+#items-table td:nth-child(4) {
+    width: 15%;
+}
+
+/* Make table cells not cut text */
+#items-table td,
+#items-table th {
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+}
+

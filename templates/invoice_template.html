@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice #{{ invoice.id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        h1 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        table, th, td { border: 1px solid #000; }
+        th, td { padding: 8px; text-align: left; }
+        .total { text-align: right; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Invoice #{{ invoice.id }}</h1>
+    <p><strong>Date:</strong> {{ invoice.date }}</p>
+    <p><strong>Customer:</strong> {{ invoice.customer_name }}</p>
+    <p><strong>Phone:</strong> {{ invoice.customer_phone }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% set total = 0 %}
+        {% for item in items %}
+            {% set line_total = (item.price or 0) * item.quantity %}
+            {% set total = total + line_total %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ "%.2f"|format(item.price) }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ "%.2f"|format(line_total) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="total">Subtotal</td>
+                <td>{{ "%.2f"|format(invoice.subtotal or total) }}</td>
+            </tr>
+            <tr>
+                <td colspan="3" class="total">Tax</td>
+                <td>{{ "%.2f"|format(invoice.tax or 0) }}</td>
+            </tr>
+            <tr>
+                <td colspan="3" class="total">Discount</td>
+                <td>{{ "%.2f"|format(invoice.discount or 0) }}</td>
+            </tr>
+            <tr>
+                <td colspan="3" class="total"><strong>Grand Total</strong></td>
+                <td><strong>{{ "%.2f"|format(invoice.total or ((invoice.subtotal or total) + (invoice.tax or 0) - (invoice.discount or 0))) }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Add Product{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Add Product</h2>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- SKU -->
+        <div class="mb-3">
+            <label for="sku" class="form-label">SKU</label>
+            <input id="sku" type="text" name="sku" class="form-control" value="{{ sku }}" readonly>
+        </div>
+
+        <!-- Company -->
+        <div class="mb-3">
+            <label for="company" class="form-label">Company</label>
+            <input id="company" type="text" name="company" class="form-control" placeholder="Enter company name">
+        </div>
+
+        <!-- Product Name -->
+        <div class="mb-3">
+            <label for="name" class="form-label">Product Name</label>
+            <input id="name" type="text" name="name" class="form-control" placeholder="Enter product name" required>
+        </div>
+
+        <!-- Price -->
+        <div class="mb-3">
+            <label for="price" class="form-label">Price</label>
+            <input id="price" type="number" step="0.01" name="price" class="form-control" placeholder="Enter price" required>
+        </div>
+
+        <!-- Unit -->
+        <div class="mb-3">
+            <label for="unit" class="form-label">Unit</label>
+            <select id="unit" name="unit" class="form-select" required>
+                <option value="pcs">pcs</option>
+                <option value="dozens">dozens</option>
+                <option value="pack">pack</option>
+            </select>
+        </div>
+
+        <!-- Pieces per Pack -->
+        <div class="mb-3" id="pcs_per_pack_div" style="display:none;">
+            <label for="pcs_per_pack" class="form-label">Pieces per Pack</label>
+            <input id="pcs_per_pack" type="number" name="pcs_per_pack" min="1" class="form-control" value="1">
+            <div class="form-text">Enter how many pieces are in one pack (e.g. 6, 12, 24).</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Product</button>
+    </form>
+</div>
+
+<script>
+(function(){
+    const unitEl = document.getElementById('unit');
+    const pdiv = document.getElementById('pcs_per_pack_div');
+
+    function toggle() {
+        pdiv.style.display = unitEl.value === 'pack' ? 'block' : 'none';
+    }
+    unitEl.addEventListener('change', toggle);
+    toggle();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Attendance - {{ class_info.name }}{% endblock %}
+{% block content %}
+<div class="card shadow-sm p-4">
+  <h3 class="mb-4 text-success">Attendance for {{ class_info.name }}</h3>
+
+  <form method="post" action="{{ url_for('attendance_save_by_class', class_id=class_info.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label for="date" class="form-label fw-bold">Date:</label>
+      <input type="date" class="form-control" name="date" id="date" value="{{ date_str }}">
+    </div>
+
+    <div class="d-flex gap-2 mb-3">
+      <button type="button" id="markAllPresent" class="btn btn-success btn-sm">All Present</button>
+      <button type="button" id="markAllAbsent" class="btn btn-danger btn-sm">All Absent</button>
+      <button type="button" id="markAllLate" class="btn btn-warning btn-sm">All Late</button>
+    </div>
+
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ s.name }}</td>
+          <td>{{ s.phone or '-' }}</td>
+          <td>
+            <select name="status_{{ s.id }}" class="form-select status-select">
+              {% set current = existing.get(s.id, {}).get('status', '') %}
+              <option value="">--</option>
+              <option value="Present" {% if current=='Present' %}selected{% endif %}>Present</option>
+              <option value="Absent" {% if current=='Absent' %}selected{% endif %}>Absent</option>
+              <option value="Late" {% if current=='Late' %}selected{% endif %}>Late</option>
+              <option value="Leave" {% if current=='Leave' %}selected{% endif %}>Leave</option>
+            </select>
+          </td>
+          <td>
+            <input type="text" name="remarks_{{ s.id }}" class="form-control" value="{{ existing.get(s.id, {}).get('remarks', '') }}">
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted">No students assigned to this class.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="d-flex justify-content-between mt-3">
+      <button type="submit" class="btn btn-primary">💾 Save Attendance</button>
+      <a href="{{ url_for('attendance_export_class', class_id=class_info.id, date=date_str) }}" class="btn btn-outline-success">Export CSV</a>
+    </div>
+  </form>
+</div>
+
+<script>
+document.getElementById('markAllPresent').onclick = () => {
+  document.querySelectorAll('.status-select').forEach(sel => sel.value = 'Present');
+};
+document.getElementById('markAllAbsent').onclick = () => {
+  document.querySelectorAll('.status-select').forEach(sel => sel.value = 'Absent');
+};
+document.getElementById('markAllLate').onclick = () => {
+  document.querySelectorAll('.status-select').forEach(sel => sel.value = 'Late');
+};
+</script>
+{% endblock %}

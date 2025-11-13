@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Fees Summary{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row g-3">
+    <!-- Paid customers -->
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm p-3">
+        <div class="card-body text-center">
+          <h6 class="text-muted mb-2">Paid (Customers)</h6>
+          <h2 class="mb-0">{{ paid_customers }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fee collection -->
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm p-3">
+        <div class="card-body text-center">
+          <h6 class="text-muted mb-2">Fee Collection (this month)</h6>
+          <h2 class="mb-0">Rs {{ fee_collection }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total customers -->
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm p-3">
+        <div class="card-body text-center">
+          <h6 class="text-muted mb-2">Customers</h6>
+          <h2 class="mb-0">{{ total_customers }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vendor paid -->
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm p-3">
+        <div class="card-body text-center">
+          <h6 class="text-muted mb-2">Vendor (this month)</h6>
+          <h2 class="mb-0">Rs {{ vendor_paid }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <small class="text-muted">Period: {{ start.strftime('%Y-%m-%d') }} — {{ now.strftime('%Y-%m-%d %H:%M') }}</small>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>{% block title %}{{ config.SITE_NAME or 'App' }}{% endblock %}</title>
+
+  {# Critical (very small) CSS inline for first paint; rest in external file #}
+  <style>
+    /* Critical styles (very small) - speeds first paint */
+    :root{--bg:#ffffff;--brand:#0f5132;--muted:#6c757d;--accent:#198754}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:#111}
+    a{color:inherit;text-decoration:none}
+    .mobile-header{display:flex;align-items:center;gap:12px;padding:12px;background:var(--brand);color:#fff;position:sticky;top:0;z-index:20}
+    .hamburger{font-size:20px;background:transparent;border:0;color:inherit;padding:6px;line-height:1;border-radius:6px}
+    .brand{font-weight:700;font-size:1rem}
+    /* small helper to avoid FOIT */
+    .mobile-main{padding:12px}
+    /* menu-open helper */
+    body.menu-open .mobile-nav{transform:none;visibility:visible}
+  </style>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="mobile-header" role="banner">
+    <button class="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"
+            id="hamburgerBtn">☰</button>
+    <div class="brand" role="heading" aria-level="1">{% block brand %}Inaam Internet Fiber Connection{% endblock %}</div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" role="navigation" aria-hidden="true">
+    <ul>
+      <li><a href="{{ safe_url_for('fees_page') }}">Fees</a></li>
+      <li><a href="{{ safe_url_for('customers') }}">Customers</a></li>
+      <li><a href="{{ safe_url_for('users') }}">Users</a></li>
+      {% if session.get('user_id') %}
+        <li><a class="logout" href="{{ safe_url_for('logout') }}">Logout</a></li>
+      {% else %}
+        <li><a class="login" href="{{ safe_url_for('login') }}">Login</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <main class="mobile-main" id="main" role="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="mobile-footer" role="contentinfo">
+    <small>&copy; {{ current_year if current_year is defined else '' }} Muhammad Inaam Anjam</small>
+  </footer>
+
+  <script>
+    // Tiny, efficient menu toggle script (degrades nicely if JS blocked)
+    (function(){
+      var btn = document.getElementById('hamburgerBtn');
+      var body = document.body;
+      var nav = document.getElementById('mobile-nav');
+
+      function setMenu(open){
+        if(open){
+          body.classList.add('menu-open');
+          btn.setAttribute('aria-expanded','true');
+          nav.setAttribute('aria-hidden','false');
+        } else {
+          body.classList.remove('menu-open');
+          btn.setAttribute('aria-expanded','false');
+          nav.setAttribute('aria-hidden','true');
+        }
+      }
+
+      btn.addEventListener('click', function(e){
+        setMenu(!body.classList.contains('menu-open'));
+        e.stopPropagation();
+      });
+
+      // Close when clicking outside menu
+      document.addEventListener('click', function(e){
+        if(!e.target.closest('#mobile-nav') && !e.target.closest('#hamburgerBtn')){
+          setMenu(false);
+        }
+      });
+
+      // Close on Escape for accessibility
+      document.addEventListener('keydown', function(e){
+        if(e.key === 'Escape') setMenu(false);
+      });
+    })();
+  </script>
+
+  {% block body_extra %}{% endblock %}
+</body>
+</html>

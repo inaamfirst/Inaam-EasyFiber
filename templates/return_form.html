@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Add Return{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2>Record Return for Invoice #{{ invoice.invoice_number }}</h2>
+    <p><strong>Customer:</strong> {{ invoice.customer_name }}</p>
+    <p><strong>Date:</strong> {{ invoice.date }}</p>
+
+    <form method="post">
+    {{ csrf_token() }}
+    {{ csrf_token() }}
+        <div class="mb-3">
+            <label class="form-label">Reason</label>
+            <textarea name="reason" class="form-control"></textarea>
+        </div>
+
+        <div class="table-responsive mb-3">
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th>Code</th>
+                        <th>Sold Qty</th>
+                        <th>Unit</th>
+                        <th class="text-end">Unit Price</th>
+                        <th class="text-end">Return Qty</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.product_code }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.unit }}</td>
+                        <td class="text-end">{{ "%.2f"|format(item.unit_price) }}</td>
+                        <td>
+                            <input type="number" min="0" max="{{ item.quantity }}" 
+                                   name="qty_{{ item.product_id }}" class="form-control form-control-sm" value="0">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Return</button>
+        <a href="{{ url_for('list_returns') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

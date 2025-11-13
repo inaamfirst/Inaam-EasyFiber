@@ -1,0 +1,31 @@
+{# templates/mobile/fees_list.html #}
+{% extends 'base_mobile.html' %}
+
+{% block title %}Fees - Mobile{% endblock %}
+
+{% block content %}
+<section class="mobile-section" aria-labelledby="fees-title">
+  <h2 id="fees-title" class="mobile-title">Fees</h2>
+
+  {% if fees %}
+    <div class="list">
+      {% for f in fees %}
+        <a class="list-item" href="{{ safe_url_for('view_fee', fid=f.id) }}">
+          <div class="left">
+            <div class="line1">Invoice: {{ f.invoice_number or ('#' ~ f.id) }}</div>
+            <div class="muted small">Customer: {{ f.customer_name or '—' }} · {{ f.date|default('') }}</div>
+          </div>
+          <div class="right">
+            <div class="amount">{{ (f.total or f.amount) | money }}</div>
+            {% if f.balance_due is defined and f.balance_due|float > 0 %}
+              <div class="badge pending">Due {{ f.balance_due | money }}</div>
+            {% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">No fees/invoices found.</p>
+  {% endif %}
+</section>
+{% endblock %}

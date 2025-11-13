@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}View student{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- student Details -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">student Details</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>Name:</strong> {{ student.name }}</p>
+            <p><strong>Phone:</strong> {{ student.phone or 'N/A' }}</p>
+            <p><strong>Address:</strong> {{ student.address or 'N/A' }}</p>
+
+            <div class="mt-3">
+                <a href="{{ url_for('edit_student', cid=student.id) }}" class="btn btn-warning me-2">
+                    <i class="bi bi-pencil-square me-1"></i> Edit
+                </a>
+                <a href="{{ url_for('students') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back to students
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoices Table -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Invoices</h5>
+        </div>
+        <div class="card-body table-responsive">
+            {% if invoices %}
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Invoice ID</th>
+                            <th>Invoice Number</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Paid</th>
+                            <th>Remaining</th>
+                            <th>Payment Type</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inv in invoices %}
+                        <tr>
+                            <td>{{ inv.id }}</td>
+                            <td>{{ inv.invoice_number }}</td>
+                            <td>{{ inv.date }}</td>
+                            <td>{{ "%.2f"|format(inv.total or 0) }}</td>
+                            <td>{{ "%.2f"|format(inv.amount_paid or 0) }}</td>
+                            <td>
+                                {% set rem = (inv.balance_due if inv.balance_due is not none else (inv.total - (inv.amount_paid or 0))) %}
+                                {{ "%.2f"|format(rem) }}
+                            </td>
+                            <td>{{ inv.payment_type }}</td>
+                            <td>
+                                <a href="{{ url_for('view_invoice', invoice_id=inv.id) }}" class="btn btn-info btn-sm">
+                                    <i class="bi bi-eye me-1"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="text-muted mb-0">No invoices found for this student.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Totals Section -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Account Summary</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Total Invoiced:</strong> {{ "%.2f"|format(total_invoices or 0) }}</p>
+            <p><strong>Total Paid:</strong> {{ "%.2f"|format(total_paid or 0) }}</p>
+            <p><strong>Remaining Balance:</strong> {{ "%.2f"|format(remaining_balance or 0) }}</p>
+        </div>
+    </div>
+
+        <!-- Payments History -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">Payments History</h5>
+        </div>
+        <div class="card-body table-responsive">
+            {% if payments %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Total Paid</th>
+                            <th>Last Payment Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in payments %}
+                        <tr>
+                            <td>{{ p.label }}</td>
+                            <td>{{ "%.2f"|format(p.total_paid or 0) }}</td>
+                            <td>{{ p.last_payment_date or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="text-muted mb-0">No payments recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+
+
+    <!-- Payment Form -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">Record a Payment</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Amount</label>
+                        <input type="number" step="0.01" name="amount" id="amountInput" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Apply To</label>
+                        <select name="invoice_id" id="invoiceSelect" class="form-select">
+                            <option value="cash">💵 Cash Payment</option>
+                            {% for inv in invoices %}
+                                <option value="{{ inv.id }}" data-total="{{ inv.total }}" data-balance="{{ (inv.balance_due if inv.balance_due is not none else (inv.total - (inv.amount_paid or 0))) }}">
+                                    Invoice {{ inv.invoice_number }} (Remaining: {{ "%.2f"|format((inv.balance_due if inv.balance_due is not none else (inv.total - (inv.amount_paid or 0)))) }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-cash-coin me-1"></i> Record Payment
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<!-- Products Bought & Returns -->
+<h3 class="mt-5">Products Bought & Returns</h3>
+<table class="table table-bordered align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>Product</th>
+      <th>Total Qty</th>
+      <th>Returned</th>
+      <th>Net Qty</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in products_bought %}
+      <tr>
+        <td>{{ p['name'] }}</td>
+        <td>{{ p['total_qty'] }}</td>
+        <td>{{ p['returned_qty'] }}</td>
+        <td><strong>{{ p['net_qty'] }}</strong></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="text-center text-muted">No products bought yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const invoiceSelect = document.getElementById("invoiceSelect");
+    const amountInput = document.getElementById("amountInput");
+
+    invoiceSelect.addEventListener("change", function() {
+        const selectedOption = invoiceSelect.options[invoiceSelect.selectedIndex];
+        const balance = selectedOption.getAttribute("data-balance");
+
+        if (balance) {
+            amountInput.value = parseFloat(balance).toFixed(2);
+        } else {
+            amountInput.value = "";
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Timetable — School{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col-md-8">
+    <h3 class="mb-0">Class Timetable</h3>
+    <p class="text-muted small">View timetable for selected class.</p>
+  </div>
+  <div class="col-md-4 text-md-end">
+    <a href="{{ url_for('timetable_edit', class_id=class_id) }}" class="btn btn-outline-primary">Edit Timetable</a>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('timetable') }}" class="mb-4 row gx-2 gy-2 align-items-center">
+  <div class="col-auto">
+    <label class="form-label small mb-0">Class</label>
+    <select name="class_id" class="form-select" onchange="this.form.submit()">
+      {% for c in classes %}
+        <option value="{{ c.id }}" {% if c.id == class_id %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-sm align-middle">
+    <thead class="table-light">
+      <tr>
+        <th style="min-width:120px">Day / Period</th>
+        {% for p in periods %}
+          <th class="text-center">
+            <div class="fw-bold">{{ p.name }}</div>
+            <div class="small text-muted">{{ p.start_time }} - {{ p.end_time }}</div>
+          </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in days %}
+        <tr>
+          <th class="table-secondary">{{ d.name }}</th>
+          {% for p in periods %}
+            {% set cell = grid.get(d.id, {}).get(p.id) %}
+            <td>
+              {% if cell %}
+                <div class="fw-semibold">{{ cell.subject or '—' }}</div>
+                <div class="small text-muted">{{ cell.teacher_name or '' }}</div>
+              {% else %}
+                <div class="text-muted small">—</div>
+              {% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

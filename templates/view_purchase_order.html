@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Purchase Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+    <h2 class="fw-bold mb-0">
+      <i class="bi bi-receipt me-2"></i> Purchase Order #{{ order.id }}
+    </h2>
+    <a href="{{ url_for('purchase_orders') }}" class="btn btn-secondary">
+      <i class="bi bi-arrow-left me-1"></i> Back to Orders
+    </a>
+  </div>
+
+  <!-- Order Info -->
+  <div class="card shadow-sm rounded-3 mb-4">
+    <div class="card-body">
+      <p><strong>Supplier:</strong> {{ order.supplier_name or "N/A" }}</p>
+      <p><strong>Date:</strong> {{ order.created_at }}</p>
+      <p><strong>Status:</strong> <span class="badge bg-info">{{ order.status }}</span></p>
+      <p><strong>Created By:</strong> {{ order.created_by }}</p>
+      {% if order.notes %}
+        <p><strong>Notes:</strong> {{ order.notes }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Items Table -->
+  <div class="card shadow-sm rounded-3">
+    <div class="card-header bg-light fw-bold">
+      <i class="bi bi-box-seam me-2"></i> Order Items
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th>Code</th>
+              <th class="text-end">Quantity</th>
+              <th class="text-end">Unit Price</th>
+              <th class="text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if items %}
+              {% set grand_total = 0 %}
+              {% for i in items %}
+                {% set row_total = i.quantity * i.unit_price %}
+                {% set grand_total = grand_total + row_total %}
+                <tr>
+                  <td>{{ i.name }}</td>
+                  <td>{{ i.code }}</td>
+                  <td class="text-end">{{ i.quantity }}</td>
+                  <td class="text-end">{{ "%.2f"|format(i.unit_price) }}</td>
+                  <td class="text-end">{{ "%.2f"|format(row_total) }}</td>
+                </tr>
+              {% endfor %}
+              <tr class="fw-bold table-light">
+                <td colspan="4" class="text-end">Grand Total</td>
+                <td class="text-end">{{ "%.2f"|format(grand_total) }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5" class="text-center text-muted">No items in this order.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="mt-4 d-flex justify-content-end">
+    <a href="{{ url_for('edit_purchase_order', order_id=order.id) }}" class="btn btn-warning me-2">
+      <i class="bi bi-pencil-square me-1"></i> Edit
+    </a>
+    <form action="{{ url_for('delete_purchase_order', order_id=order.id) }}" method="post" style="display:inline;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-danger"
+              onclick="return confirm('Delete this purchase order?')">
+        <i class="bi bi-trash me-1"></i> Delete
+      </button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

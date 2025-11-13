@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Invoice {{ invoice.invoice_number }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .header { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #000; padding: 6px; text-align: left; }
+        th { background: #f2f2f2; }
+        .totals { margin-top: 20px; width: 100%; }
+        .totals td { padding: 6px; text-align: right; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>{{ company_name }}</h2>
+        <p>{{ company_address }}</p>
+        <p>{{ company_phone }}</p>
+        <h3>Invoice #: {{ invoice.invoice_number }}</h3>
+        <p>Date: {{ invoice.date }}</p>
+    </div>
+
+    <div>
+        <strong>Customer:</strong> {{ customer.name }}<br>
+        <strong>Phone:</strong> {{ customer.phone }}<br>
+        <strong>Address:</strong> {{ customer.address }}
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Disc%</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.product_name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ "%.2f"|format(item.price) }}</td>
+                <td>{{ "%.0f"|format(item.line_discount) }}</td>
+                <td>{{ "%.2f"|format(item.amount) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="totals">
+        <tr><td>Subtotal:</td><td>{{ "%.2f"|format(invoice.subtotal) }}</td></tr>
+        <tr><td>Tax:</td><td>{{ "%.2f"|format(invoice.tax) }}</td></tr>
+        <tr><td>Discount:</td><td>{{ "%.2f"|format(invoice.discount) }}</td></tr>
+        <tr><td><strong>Total:</strong></td><td><strong>{{ "%.2f"|format(invoice.total) }}</strong></td></tr>
+    </table>
+    <p class="center">________________________</p>
+    <p class="center">Please keep this bill for return or any complain</p>
+
+    <div style="text-align:center; font-size:12px; margin-top:20px;">
+    -------------------------------- <br>
+|     Thank you for shopping! |<br>
+    --------------------------------
+</div>
+
+    <script>
+        window.onload = function() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

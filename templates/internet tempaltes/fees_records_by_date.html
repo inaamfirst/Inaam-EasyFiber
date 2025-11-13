@@ -1,0 +1,179 @@
+{# templates/fees_records_by_date.html - replace file (shows vendor total numeric in footer) #}
+{% extends "base.html" %}
+{% block title %}Fees Records — Filter by Date{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h4>Fees Records — Filter by Date/Month/Day/Year</h4>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <form id="filterForm" class="row g-2 align-items-end">
+        <div class="col-auto">
+          <label class="form-label small">Mode</label>
+          <select id="mode" name="mode" class="form-select form-select-sm">
+            <option value="">(default: last 30 days)</option>
+            <option value="date" {% if mode=='date' %}selected{% endif %}>Exact Date</option>
+            <option value="day" {% if mode=='day' %}selected{% endif %}>Day / Month / Year</option>
+            <option value="month" {% if mode=='month' %}selected{% endif %}>Month / Year</option>
+            <option value="year" {% if mode=='year' %}selected{% endif %}>Year</option>
+            <option value="range" {% if mode=='range' %}selected{% endif %}>Date Range</option>
+          </select>
+        </div>
+
+        <div class="col-auto" id="dateInput">
+          <label class="form-label small">Date</label>
+          <input type="date" class="form-control form-control-sm" name="date" value="{{ request.args.get('date','') }}">
+        </div>
+
+        <div class="col-auto" id="dayInput">
+          <label class="form-label small">Day</label>
+          <input type="number" min="1" max="31" class="form-control form-control-sm" name="day" value="{{ request.args.get('day','') }}">
+        </div>
+
+        <div class="col-auto" id="monthInput">
+          <label class="form-label small">Month</label>
+          <select class="form-select form-select-sm" name="month">
+            <option value="">--</option>
+            {% for m in range(1,13) %}
+              <option value="{{'%02d' % m}}" {% if request.args.get('month') and request.args.get('month')|int == m %}selected{% endif %}>{{m}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-auto" id="yearInput">
+          <label class="form-label small">Year</label>
+          <select class="form-select form-select-sm" name="year">
+            <option value="">--</option>
+            {% for y in years %}
+              <option value="{{y}}" {% if request.args.get('year') and request.args.get('year')|int == y %}selected{% endif %}>{{y}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-auto" id="rangeStart">
+          <label class="form-label small">Start</label>
+          <input type="date" class="form-control form-control-sm" name="start_date" value="{{ request.args.get('start_date','') }}">
+        </div>
+
+        <div class="col-auto" id="rangeEnd">
+          <label class="form-label small">End</label>
+          <input type="date" class="form-control form-control-sm" name="end_date" value="{{ request.args.get('end_date','') }}">
+        </div>
+
+        <div class="col-auto">
+          <label class="form-label small">Search</label>
+          <input type="text" name="q" class="form-control form-control-sm" placeholder="name or phone" value="{{ q }}">
+        </div>
+
+        <div class="col-auto">
+          <label class="form-label small">Area</label>
+          <input type="text" name="area" class="form-control form-control-sm" placeholder="address" value="{{ area }}">
+        </div>
+
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+          <a href="{{ url_for('fees_records_by_date') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Customer</th>
+          <th>Phone</th>
+          <th>Address</th>
+          <th>Year</th>
+          <th>Month</th>
+          <th>Amount</th>
+          <th>Remaining Balance</th>
+          <th>Vendor</th>
+          <th>Package Activated</th>
+          <th>Paid</th>
+          <th>Paid At</th>
+          <th>Created At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ r[1] }}</td>
+          <td>{{ r[2] }}</td>
+          <td>{{ r[3] }}</td>
+          <td>{{ r[4] }}</td>
+          <td>{{ r[5] }}</td>
+          <td>{{ r[6] }}</td>
+          <td>{{ r[7] }}</td>
+          <td>{{ r[8] }}</td>
+          <td>
+            {% if r[9] %}
+              <span class="text-success fw-bold">Yes</span>
+            {% else %}
+              <span class="text-danger fw-bold">No</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r[10] %}
+              <span class="text-success fw-bold">Yes</span>
+            {% else %}
+              <span class="text-danger fw-bold">No</span>
+            {% endif %}
+          </td>
+          <td>{{ r[11] or '' }}</td>
+          <td>{{ r[12] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+
+      <tfoot>
+        <tr class="table-secondary fw-bold">
+          <td colspan="6" class="text-end">Totals:</td>
+          <td>{{ '%.2f' % (total_amount or 0) }}</td>
+          <td>{{ '%.2f' % (total_remaining or 0) }}</td>
+          <td>{{ '%.2f' % (vendor_total or 0) }}{% if vendor_summary %} &nbsp; <small class="text-muted">({{ vendor_summary }})</small>{% endif %}</td>
+          <td colspan="4"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<script>
+(function(){
+  function toggleInputs() {
+    const mode = document.getElementById('mode').value;
+    // hide all optional groups
+    ['dateInput','dayInput','monthInput','yearInput','rangeStart','rangeEnd'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.style.display = 'none';
+    });
+    if(mode === 'date') { document.getElementById('dateInput').style.display = 'block'; }
+    else if(mode === 'day') {
+      document.getElementById('dayInput').style.display = 'block';
+      document.getElementById('monthInput').style.display = 'block';
+      document.getElementById('yearInput').style.display = 'block';
+    }
+    else if(mode === 'month') {
+      document.getElementById('monthInput').style.display = 'block';
+      document.getElementById('yearInput').style.display = 'block';
+    }
+    else if(mode === 'year') {
+      document.getElementById('yearInput').style.display = 'block';
+    }
+    else if(mode === 'range') {
+      document.getElementById('rangeStart').style.display = 'block';
+      document.getElementById('rangeEnd').style.display = 'block';
+    }
+  }
+
+  document.getElementById('mode').addEventListener('change', toggleInputs);
+  // initial toggle on page load
+  toggleInputs();
+})();
+</script>
+{% endblock %}
